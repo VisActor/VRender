@@ -59,25 +59,27 @@ export class DefaultArcRenderContribution implements IArcRenderContribution {
       scaleY = arcAttribute.scaleY,
       keepStrokeScale = arcAttribute.keepStrokeScale
     } = arc.attribute;
-    let { innerRadius = arcAttribute.innerRadius, outerRadius = arcAttribute.outerRadius } = arc.attribute;
-    outerRadius += outerPadding;
-    innerRadius -= innerPadding;
+    const { innerRadius = arcAttribute.innerRadius, outerRadius = arcAttribute.outerRadius } = arc.attribute;
+    const paddedOuterRadius = outerRadius + outerPadding;
+    const paddedInnerRadius = innerRadius - innerPadding;
 
     const renderBorder = (borderStyle: Partial<IBorderStyle>, key: 'outerBorder' | 'innerBorder') => {
       const doStroke = !!(borderStyle && borderStyle.stroke);
 
       const { distance = arcAttribute[key].distance } = borderStyle;
       const d = keepStrokeScale ? (distance as number) : getScaledStroke(context, distance as number, context.dpr);
-      const deltaAngle = (distance as number) / outerRadius;
+      const deltaAngle = (distance as number) / paddedOuterRadius;
       const sign = key === 'outerBorder' ? 1 : -1;
+      const borderOuterRadius = paddedOuterRadius + sign * d;
+      const borderInnerRadius = paddedInnerRadius - sign * d;
       arc.setAttributes({
-        outerRadius: outerRadius + sign * d,
-        innerRadius: innerRadius - sign * d,
+        outerRadius: borderOuterRadius,
+        innerRadius: borderInnerRadius,
         startAngle: startAngle - sign * deltaAngle,
         endAngle: endAngle + sign * deltaAngle
       } as any);
       context.beginPath();
-      drawArcPath(arc, context, x, y, outerRadius + sign * d, innerRadius - sign * d);
+      drawArcPath(arc, context, x, y, borderOuterRadius, borderInnerRadius);
       // shadow
       context.setShadowBlendStyle && context.setShadowBlendStyle(arc, arc.attribute, arcAttribute);
 
@@ -101,7 +103,7 @@ export class DefaultArcRenderContribution implements IArcRenderContribution {
 
     doOuterBorder && renderBorder(outerBorder, 'outerBorder');
     doInnerBorder && renderBorder(innerBorder, 'innerBorder');
-    arc.setAttributes({ outerRadius: outerRadius, innerRadius: innerRadius, startAngle, endAngle } as any);
+    arc.setAttributes({ outerRadius, innerRadius, startAngle, endAngle } as any);
   }
 }
 

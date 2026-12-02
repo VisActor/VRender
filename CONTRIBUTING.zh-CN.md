@@ -72,7 +72,7 @@ node common/scripts/install-run-rush.js eslint --only tag:package
 
 ### 适用范围
 
-仅接管完成初始化后、创建时间严格晚于起点、源分支和目标分支均属于 `VisActor/VRender`、目标为 `develop`的非 Draft PR。“内部”指同仓分支，不以作者是否为员工判断。符合条件的新 Draft 转为 Ready for review 后进入流程；初始化前的存量 PR、fork 和范围外 PR 不因更新、重开或转 Ready 而自动补跑。不要重新创建相同 PR 来绕过存量边界。
+仅接管完成初始化后、创建时间严格晚于起点、源分支和目标分支均属于 `VisActor/VRender`、目标为 `develop`的非 Draft PR。“内部”指同仓分支，不以作者是否为员工判断。符合条件的新 Draft 转为 Ready for review 后进入流程；初始化前的存量 PR、fork 和范围外 PR 不因更新、重开或转 Ready 而自动补跑。不要重新创建相同 PR 来绕过存量边界。个人 fork 灰度覆盖从 `Rui-Sun/VRender` 向 `develop` 提交、且创建时间晚于接管起点的 Ready PR。GitHub 如要求批准 Actions，批准后可在上游仓库核对当前提交的单测运行。
 
 稳定 CR 与 GitHub Actions 有独立范围：稳定 CR 已启用全仓非 Draft PR 的新建及后续版本自动审查，首次建立存量基线；它不受独立工作流的目标分支范围限制。没有工作流摘要不代表不需要测试或人工评审。旧 Photo CI 仅按自己的触发条件处理未交接 PR 和 push；同一版本的截图所有权由维护者协调，不手动重复派发。
 

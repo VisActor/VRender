@@ -1,6 +1,13 @@
 # Change Log - @visactor/vrender-core
 
-This log was last generated on Tue, 24 Nov 2026 03:38:22 GMT and should not be manually modified.
+This log was last generated on Thu, 03 Dec 2026 08:17:06 GMT and should not be manually modified.
+
+## 1.1.18
+Thu, 03 Dec 2026 08:17:06 GMT
+
+### Updates
+
+- fix(vrender-core): preserve arc padding across border draws
 
 ## 1.1.17
 Tue, 24 Nov 2026 03:38:22 GMT

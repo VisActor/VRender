@@ -68,11 +68,11 @@ node common/scripts/install-run-rush.js eslint --only tag:package
 
 ## PR 检查与合入流程
 
-**正式启用快照（2026-11-06）**：本仓独立 PR 工作流已于北京时间 **2026-11-06 17:05** 启用。接入代码见 [#2154](https://github.com/VisActor/VRender/pull/2154)。启用和指定 PR 验证不等于长期稳定性验收，首条自然 PR 及至少24小时/3次执行观察仍待完成。
-
 ### 适用范围
 
-仅接管完成初始化后、创建时间严格晚于起点、源分支和目标分支均属于 `VisActor/VRender`、目标为 `develop`的非 Draft PR。“内部”指同仓分支，不以作者是否为员工判断。符合条件的新 Draft 转为 Ready for review 后进入流程；初始化前的存量 PR、fork 和范围外 PR 不因更新、重开或转 Ready 而自动补跑。不要重新创建相同 PR 来绕过存量边界。
+PR 请发往 `develop`，准备好运行 CI 后标记为 **Ready for review**。同仓 PR 沿用原接入起点（2026-11-06 09:05 UTC）。任意 fork 创建的 PR 均可接入，创建时间须严格晚于 **2026-11-27 09:25:24 UTC**。其他目标分支沿用原有 CI 规则。
+
+对于 fork PR，请查看当前提交的 **Bug Server CI**。如果 GitHub 提示等待批准，由维护者核对改动后点击 **Approve workflows to run**。交接成功后，控制器在上游仓库派发[单测](.github/workflows/fork-unit.yml)。请按当前 head 和 base 核对该次运行及 Bot 摘要。Photo 提供报告供人工核查，fork 运行不会更新基准图。
 
 稳定 CR 与 GitHub Actions 有独立范围：稳定 CR 已启用全仓非 Draft PR 的新建及后续版本自动审查，首次建立存量基线；它不受独立工作流的目标分支范围限制。没有工作流摘要不代表不需要测试或人工评审。旧 Photo CI 仅按自己的触发条件处理未交接 PR 和 push；同一版本的截图所有权由维护者协调，不手动重复派发。
 
@@ -91,7 +91,7 @@ node common/scripts/install-run-rush.js eslint --only tag:package
 | 检查项 | 开发者和维护者的动作 |
 | --- | --- |
 | CR Review | 阅读对应源码位置，修复或补充证据；关闭讨论不等于已验证修复 |
-| 单测 | 核对 `unit-test.yml` 的 `build` job，包括 `Source tests (without build artifacts)` 和 `Published artifact tests`；缺失、跳过、运行中或失败不能算通过 |
+| 单测 | fork PR 核对上游 `fork-unit.yml`。同仓 PR 核对 `unit-test.yml` 的 `build` job，包括 `Source tests (without build artifacts)` 和 `Published artifact tests`；缺失、跳过、运行中或失败不能算通过 |
 | Playwright | 查看全量比较及图像、业务断言和差异调查；执行错误不能归为可接受视觉变化 |
 | BugServer Photo | 自动执行、人工核查，保留差异、缺基准、错误和未完成状态；当前 report-only，不阻断三项自动建议 |
 
@@ -110,7 +110,7 @@ node common/scripts/install-run-rush.js eslint --only tag:package
 | 流程已完成 | 表示流程收尾，不改写原 Photo 差异或错误 |
 | 被新版本替代／未合入关闭 | 前者查看新版本结果，后者不表示已合入或基准已更新 |
 
-推送新提交或 base 变化后重新核对版本并执行必要检查；旧结果不能证明新版本通过，新提交须重新核对结果及可用的 Photo 保存修订。缺少摘要时先检查同仓、目标、创建时间、Draft范围，再联系维护者。
+推送新提交或 base 变化后重新核对版本并执行必要检查；旧结果不能证明新版本通过，新提交须重新核对结果及可用的 Photo 保存修订。缺少摘要时先检查来源仓库、目标、创建时间、Draft范围，再联系维护者。
 
 ### 批准、合入和异常恢复
 

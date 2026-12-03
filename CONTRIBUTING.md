@@ -65,11 +65,11 @@ These commands cover CI's source and artifact checks plus type/style validation;
 
 ## PR checks and merge process
 
-**Activation snapshot (2026-11-06):** the advisory workflow was enabled at **2026-11-06 17:05 Asia/Shanghai (UTC+8)**. Integration: [#2154](https://github.com/VisActor/VRender/pull/2154). Activation and a designated PR validation do not establish long-term reliability; the first natural PR and at least 24 hours/3 natural executions remain to be observed.
-
 ### Scope
 
-The workflow handles non-draft PRs created after initialization and strictly after the cutoff, with both branches in `VisActor/VRender`, targeting `develop`. “Internal” means same-repository branches, not employee status. Eligible new drafts enter after Ready for review. Existing PRs, forks and out-of-scope PRs are not backfilled by updates, reopening or changing draft status. Do not recreate a PR to bypass this boundary.
+Open a PR against `develop` and mark it **Ready for review** when it is ready for CI. Same-repository PRs are eligible after the original activation cutoff (2026-11-06 09:05 UTC). PRs from any fork are eligible if created strictly after **2026-11-27 09:25:24 UTC**. Other target branches retain their existing CI rules.
+
+For a fork PR, check **Bug Server CI** on the current commit. If GitHub requests approval, a maintainer reviews the changes and clicks **Approve workflows to run**. After the handoff succeeds, the controller dispatches [Fork unit tests](.github/workflows/fork-unit.yml) in the upstream repository. Check that run and the Bot summary for the current head and base. Photo results are available for review; fork runs do not update baselines.
 
 Stable CR and GitHub Actions have independent scopes. Stable CR covers new and revised non-draft PRs across the repository after its initial baseline; the advisory workflow's branch restrictions do not narrow CR. Missing workflow output does not waive tests or human review. Legacy Photo CI handles unclaimed PRs and push events only under its existing triggers; maintainers coordinate screenshot ownership, so do not dispatch a duplicate batch.
 
@@ -88,7 +88,7 @@ Check the current head, comparison base and report version before reading the Bo
 | Result | Action |
 | --- | --- |
 | CR Review | Fix findings or provide evidence; closing a discussion does not prove a fix |
-| Unit tests | Check `unit-test.yml`, the `build` job, `Source tests (without build artifacts)` and `Published artifact tests`; missing, skipped, running or failed results are not passes |
+| Unit tests | For fork PRs, check the upstream `fork-unit.yml` run. For same-repository PRs, check `unit-test.yml`, the `build` job, `Source tests (without build artifacts)` and `Published artifact tests`; missing, skipped, running or failed results are not passes |
 | Playwright | Inspect full comparison images, assertions and difference analysis; execution errors are not acceptable visual changes |
 | BugServer Photo | Automatically executed, manually reviewed, report-only; differences, missing baselines, errors and incomplete results remain visible without blocking the three recommendations |
 

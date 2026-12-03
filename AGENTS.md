@@ -159,7 +159,7 @@ VRender 是底层可视化渲染库，工程基准应优先服务“正确调用
 
 ## 7. PR 工作流与视觉用例
 
-- 提交前阅读[贡献指南](./CONTRIBUTING.zh-CN.md#pr-检查与合入流程)，常规PR目标为develop；正式工作流仅接管符合起点的同仓新PR，稳定CR有独立范围。
+- 提交前阅读[贡献指南](./CONTRIBUTING.zh-CN.md#pr-检查与合入流程)，常规PR目标为develop；正式工作流仅接管符合各自创建时间条件的同仓及 fork PR，稳定CR有独立范围。
 - 产品、依赖或视觉用例变更先完成受影响包的单测/类型检查，再运行默认全量：`node packages/vrender/scripts/visual-test.mjs`。开发阶段可跑单例或目录；自比较仅验证稳定性，不能代替官方develop比较。纯文档检查链接、命令与实际状态，说明未运行测试即可。
 - 新功能、缺陷修复和覆盖空缺补充确定性回归；按[用例指南](./packages/vrender/__tests__/visual/cases/README.md)登记，真实交互必须有业务断言。执行错误如实记录，不放宽阈值、跳过断言或替换基准。
 - 平台Photo用例遵循[管理员协作流程](./packages/vrender/__tests__/visual/BUGSERVER_CASE_WORKFLOW.md)，不编造caseId，不认为本地和平台自动同步。

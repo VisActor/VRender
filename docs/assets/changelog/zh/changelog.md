@@ -1,3 +1,16 @@
+# v1.1.18
+
+2026-12-04
+
+
+**🐛 功能修复**
+
+- **vrender-core**: preserve arc padding across border draws
+
+
+
+[更多详情请查看 v1.1.18](https://github.com/VisActor/VRender/releases/tag/v1.1.18)
+
 # v1.1.17
 
 2026-11-24

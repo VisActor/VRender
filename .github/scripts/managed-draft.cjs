@@ -28,6 +28,17 @@ if (phase==='check') {
   const tag='v'+version;
   const run=(bin,args)=>execFileSync(bin,args,{encoding:'utf8'});
   checkNotes(version,path=>run('git',['show',releaseSha+':'+path]));
+  // gh 对已存在的 tag 忽略 --target；轻量或附注标签都必须解到本次发布提交。
+  const ref='refs/tags/'+tag;
+  const remote=run('git',['ls-remote','--tags','origin',ref,ref+'^{}']).trim();
+  if(remote){
+    const refs=new Map(remote.split('\n').map(line=>{
+      const [oid,name]=line.split('\t');
+      if(!/^[0-9a-f]{40}$/.test(oid) || ![ref,ref+'^{}'].includes(name)) throw new Error('tag 回读不符');
+      return [name,oid];
+    }));
+    if(!refs.has(ref) || (refs.get(ref+'^{}') ?? refs.get(ref))!==releaseSha) throw new Error('已有 tag 目标冲突');
+  }
   // 仅已确认不存在时创建；API 故障时保留原任务下次回读。
   const rows=JSON.parse(run('gh',['api','--paginate','--slurp','repos/'+repository+'/releases?per_page=100'])).flat().filter(row=>row.tag_name===tag);
   if(rows.length){

@@ -2,6 +2,18 @@
   "name": "@visactor/vrender-core",
   "entries": [
     {
+      "version": "1.1.18",
+      "tag": "@visactor/vrender-core_v1.1.18",
+      "date": "Thu, 03 Dec 2026 08:17:06 GMT",
+      "comments": {
+        "none": [
+          {
+            "comment": "fix(vrender-core): preserve arc padding across border draws"
+          }
+        ]
+      }
+    },
+    {
       "version": "1.1.17",
       "tag": "@visactor/vrender-core_v1.1.17",
       "date": "Tue, 24 Nov 2026 03:38:22 GMT",

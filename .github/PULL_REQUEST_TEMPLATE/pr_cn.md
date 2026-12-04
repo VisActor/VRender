@@ -56,7 +56,7 @@
 
 ### ☑️ 自测
 
-请阅读[PR检查与合入流程](https://github.com/VisActor/VRender/blob/develop/CONTRIBUTING.zh-CN.md#pr-检查与合入流程)。目标为develop；同仓且在2026-11-06 17:05北京时间起点后新建的非Draft PR可接入。
+请阅读[PR检查与合入流程](https://github.com/VisActor/VRender/blob/develop/CONTRIBUTING.zh-CN.md#pr-检查与合入流程)。目标为develop；同仓与 fork PR 的创建时间条件及 GitHub Actions 批准步骤见上述指南。
 
 - [ ] 已填写实际测试命令、结果、报告范围和未运行项/原因。
 - [ ] 产品/依赖/用例变更已完成相关单测及默认全量基线比较；纯文档说明不适用。自比较不能代替双侧通过。

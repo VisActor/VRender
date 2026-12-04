@@ -59,7 +59,7 @@ Describe changes from the user side, and list all potential break changes or oth
 
 ### ☑️ Self-Check before Merge
 
-Read [PR checks and merge process](https://github.com/VisActor/VRender/blob/develop/CONTRIBUTING.md#pr-checks-and-merge-process). Target `develop`; the advisory workflow accepts eligible same-repository, non-draft PRs created after 2026-11-06 17:05 Asia/Shanghai.
+Read [PR checks and merge process](https://github.com/VisActor/VRender/blob/develop/CONTRIBUTING.md#pr-checks-and-merge-process). Target `develop`. For fork PRs, check the creation cutoff and Actions approval steps in the guide.
 
 - [ ] Reported actual commands, outcomes, report scope and skipped checks/reasons.
 - [ ] Ran relevant unit tests and full official-baseline comparison for product/dependency/case changes, or explained documentation-only applicability. Self-comparison is not a two-sided pass.

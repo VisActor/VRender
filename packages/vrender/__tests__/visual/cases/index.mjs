@@ -11,6 +11,11 @@ export const cases = [
     "file": "./transform-clip.mjs"
   },
   {
+    "id": "scroll-dirty-bounds",
+    "purpose": "滚动组嵌套图元在真实悬停后正确局部重绘",
+    "file": "./scroll-dirty-bounds.mjs"
+  },
+  {
     "id": "picking-events",
     "purpose": "真实鼠标悬停及点击命中顶层图元",
     "file": "./picking-events.mjs"
@@ -24,6 +29,11 @@ export const cases = [
     "id": "label-line-update",
     "purpose": "数据标签在静止和移动柱条内外切换时移除并同步恢复引线",
     "file": "./label-line-update.mjs"
+  },
+  {
+    "id": "arc-gradient-stroke",
+    "purpose": "带坐标偏移的等半径圆弧保留锥形渐变描边",
+    "file": "./arc-gradient-stroke.mjs"
   },
   {
     "id": "arc-label-line-update",

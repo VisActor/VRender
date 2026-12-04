@@ -1,3 +1,4 @@
+# vrender-release-notes: 1
 name: Release CI
 
 on:
@@ -11,6 +12,8 @@ on:
 
 jobs:
   build:
+    if: >-
+      !(vars.MANAGED_RELEASE == 'true' && (startsWith(github.ref_name, 'release/') || (startsWith(github.ref_name, 'pre-release/') && contains(github.ref_name, '-alpha.'))))
     runs-on: macos-latest # 如果用了electron，记得改成 macOS-latest
     permissions:
       contents: write
@@ -277,3 +280,188 @@ jobs:
           reviewers: xile611
           body: |
             ${{ steps.changelog.outputs.markdown }}
+
+  prepare-frozen:
+    if: github.event_name == 'push' && github.run_attempt == 1 && vars.MANAGED_RELEASE == 'true' && (startsWith(github.ref_name, 'release/') || (startsWith(github.ref_name, 'pre-release/') && contains(github.ref_name, '-alpha.')))
+    runs-on: macos-latest
+    permissions:
+      contents: read
+    concurrency:
+      group: vrender-managed-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Set frozen artifact directory
+        run: echo "RELEASE_ARTIFACT_DIR=$RUNNER_TEMP/vrender-release" >> "$GITHUB_ENV"
+      - name: Prepare release tools
+        run: |
+          git config user.name "$GITHUB_ACTOR"
+          git config user.email "$GITHUB_ACTOR@users.noreply.github.com"
+          brew install pkg-config cairo pango libpng jpeg giflib librsvg
+          npm install -g pnpm@10.7.0
+          node common/scripts/install-run-rush.js install --bypass-policy
+      - name: Apply reviewed release notes
+        if: startsWith(github.ref_name, 'release/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release-frozen.cjs notes
+      - name: Parse semver for release
+        if: startsWith(github.ref_name, 'release/')
+        id: semver_release
+        uses: xile611/read-package-version-action@main
+        with:
+          path: packages/vrender
+          semver_string: ${{ github.ref_name }}
+          semver_pattern: '^release/(.*)$'
+
+      - name: Parse semver for pre-release
+        if: startsWith(github.ref_name, 'pre-release/')
+        id: semver_prerelease
+        uses: xile611/read-package-version-action@main
+        with:
+          path: packages/vrender
+          semver_string: ${{ github.ref_name }}
+          semver_pattern: '^pre-release/(.*)$'
+
+      - name: update nextBump of version policies (release)
+        if: startsWith(github.ref_name, 'release/')
+        uses: xile611/set-next-bump-of-rush@main
+        with:
+          release_version: ${{ steps.semver_release.outputs.full }}
+          write_next_bump: true
+
+      - name: Update version
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js version --bump
+
+      - name: Build vrender-core
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/vrender-core
+
+      - name: Build vrender-kits
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/vrender-kits
+
+      - name: Build vrender-animate
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/vrender-animate
+
+      - name: Build vrender-components
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/vrender-components
+
+      - name: Build vrender
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/vrender
+
+      - name: Build react-vrender
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/react-vrender
+
+      - name: Build react-vrender-utils
+        if: startsWith(github.ref_name, 'release/') || startsWith(github.ref_name, 'hotfix/')
+        run: node common/scripts/install-run-rush.js build --only @visactor/react-vrender-utils
+
+      - name: Apply prereleaseName
+        if: startsWith(github.ref_name, 'pre-release/')
+        run: node common/scripts/apply-prerelease-version.js ${{ steps.semver_prerelease.outputs.pre_release_name }} ${{ steps.semver_prerelease.outputs.main }}
+
+      - name: Build packages (pre-release)
+        if: startsWith(github.ref_name, 'pre-release/')
+        run: node common/scripts/install-run-rush.js build --only tag:package
+
+      - name: Refresh release lockfile
+        run: node common/scripts/install-run-rush.js update
+      - name: Freeze release commit and tarballs
+        run: node .github/scripts/release-frozen.cjs prepare
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref_name, 'release/') || (startsWith(github.ref_name, 'pre-release/') && contains(github.ref_name, '-alpha.'))
+        with:
+          name: vrender-release-manifest-${{ github.run_id }}-1
+          path: ${{ runner.temp }}/vrender-release/manifest.json
+          if-no-files-found: error
+
+      - uses: actions/upload-artifact@v4
+        if: startsWith(github.ref_name, 'release/') || (startsWith(github.ref_name, 'pre-release/') && contains(github.ref_name, '-alpha.'))
+        with:
+          name: vrender-release-prepared-${{ github.run_id }}-1
+          path: |
+            ${{ runner.temp }}/vrender-release/*.tgz
+            ${{ runner.temp }}/vrender-release/prepared.bundle
+            ${{ runner.temp }}/vrender-release/manifest.json
+          if-no-files-found: error
+
+      # ===== Hotfix flow =====
+
+  publish-frozen:
+    if: vars.MANAGED_RELEASE == 'true' && (startsWith(github.ref_name, 'release/') || (startsWith(github.ref_name, 'pre-release/') && contains(github.ref_name, '-alpha.')))
+    needs: prepare-frozen
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    # 重跑作业须由恢复环境的审核者批准，原始 push 仍沿用现有 GitHub App。
+    environment: ${{ github.run_attempt == 1 && 'vrender-release-push' || 'vrender-release-recovery' }}
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    steps:
+      - name: Set frozen artifact directory
+        run: echo "RELEASE_ARTIFACT_DIR=$RUNNER_TEMP/vrender-release" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3' # 使用内置 npm 11.19.1 支持 Trusted Publishing
+          registry-url: https://registry.npmjs.org
+      - uses: actions/download-artifact@v4
+        with:
+          name: vrender-release-prepared-${{ github.run_id }}-1
+          path: ${{ env.RELEASE_ARTIFACT_DIR }}
+      - name: Publish missing frozen tarballs
+        env:
+          RECOVERY_ENVIRONMENT_ID: ${{ vars.RECOVERY_ENVIRONMENT_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release-frozen.cjs publish
+
+  finalize-frozen:
+    if: vars.MANAGED_RELEASE == 'true' && (startsWith(github.ref_name, 'release/') || (startsWith(github.ref_name, 'pre-release/') && contains(github.ref_name, '-alpha.')))
+    needs: publish-frozen
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: ${{ github.run_attempt == 1 && 'vrender-release-push' || 'vrender-release-recovery' }}
+    permissions:
+      actions: read
+      contents: write
+      pull-requests: write
+    steps:
+      - name: Set frozen artifact directory
+        run: echo "RELEASE_ARTIFACT_DIR=$RUNNER_TEMP/vrender-release" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22.22.2'
+      - uses: actions/download-artifact@v4
+        with:
+          name: vrender-release-prepared-${{ github.run_id }}-1
+          path: ${{ env.RELEASE_ARTIFACT_DIR }}
+      - name: Advance original branch and reconcile product PR
+        env:
+          RECOVERY_ENVIRONMENT_ID: ${{ vars.RECOVERY_ENVIRONMENT_ID }}
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/release-frozen.cjs finalize
+
+      - name: Reconcile managed draft release
+        if: startsWith(github.ref_name, 'release/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .github/scripts/managed-draft.cjs draft

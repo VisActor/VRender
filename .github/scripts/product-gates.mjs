@@ -25,7 +25,9 @@ export async function productGates(root, repository) {
   // 列举与执行复用相同的 Jest 配置；忽略项由各产品的源码/产物测试范围定义。
   function jest(pkg, config, args) {
     const cwd = join(packages,pkg), local = createRequire(join(cwd,'package.json'));
-    return execFileSync(process.execPath,[local.resolve('jest/bin/jest'),'-c',config,'--runInBand',...args],{cwd,encoding:'utf8',maxBuffer:16*1024*1024});
+    // 完整发布执行两组可选性能基线，沿用产品的工作量和断言。
+    const env={...process.env,VRENDER_D3_ATTR_PERF:'1',VRENDER_ANIMATE_PERF:'1'};
+    return execFileSync(process.execPath,[local.resolve('jest/bin/jest'),'-c',config,'--runInBand',...args],{cwd,env,encoding:'utf8',maxBuffer:16*1024*1024});
   }
 
   // 读取原生 StatPlots Chromium 报告，逐条保留来源；同名用例按文件和层级区分。

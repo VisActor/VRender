@@ -17,6 +17,12 @@ jobs:
       - name: Checkout
         id: checkout
         uses: actions/checkout@v3
+      - name: Check managed changelog
+        id: managed
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if test -f .github/scripts/managed-draft.cjs; then node .github/scripts/managed-draft.cjs check; fi
       - run: |
           git config user.name ${{ github.actor }}
           git config user.email ${{ github.actor }}@users.noreply.github.com
@@ -40,9 +46,11 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential pkg-config libcairo2-dev libpango1.0-dev libpng-dev libjpeg-dev libgif-dev librsvg2-dev
       - name: Install rush
+        if: steps.managed.outputs.verified != 'true'
         run: node common/scripts/install-run-rush.js install --bypass-policy
 
       - name: Create branch
+        if: steps.managed.outputs.verified != 'true'
         run: |
           git config core.hooksPath /dev/null
           git status
@@ -52,6 +60,7 @@ jobs:
           git checkout -b docs/generate-changelog-${{  github.event.release.tag_name }}
 
       - name: generate changelog
+        if: steps.managed.outputs.verified != 'true'
         id: generate-changelog
         uses: xile611/collect-release-changelog@main
         with:
@@ -62,12 +71,14 @@ jobs:
           file_name: changelog.md
 
       - name: Push branch
+        if: steps.managed.outputs.verified != 'true'
         run: |
           git add .
           git commit -m "docs: generate changelog of release ${{  github.event.release.tag_name }}" -n
           git push --no-verify origin docs/generate-changelog-${{  github.event.release.tag_name }}
 
       - name: Create Pull Request
+        if: steps.managed.outputs.verified != 'true'
         uses: dustinirving/create-pr@v1.0.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}

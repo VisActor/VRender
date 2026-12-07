@@ -1,0 +1,30 @@
+[
+  {
+    "name": "@visactor/react-vrender",
+    "folder": "packages/react-vrender"
+  },
+  {
+    "name": "@visactor/react-vrender-utils",
+    "folder": "packages/react-vrender-utils"
+  },
+  {
+    "name": "@visactor/vrender",
+    "folder": "packages/vrender"
+  },
+  {
+    "name": "@visactor/vrender-animate",
+    "folder": "packages/vrender-animate"
+  },
+  {
+    "name": "@visactor/vrender-components",
+    "folder": "packages/vrender-components"
+  },
+  {
+    "name": "@visactor/vrender-core",
+    "folder": "packages/vrender-core"
+  },
+  {
+    "name": "@visactor/vrender-kits",
+    "folder": "packages/vrender-kits"
+  }
+]

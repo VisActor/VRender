@@ -8,7 +8,34 @@ export class ResourceLoader {
   private static toLoadAueue: { url: string; marks: ImagePayload[] }[] = [];
   private static onLoadSuccessCb: (() => void)[] = [];
 
+  /** Stage-owned requests must never consult the process-wide URL cache or queue. */
+  private static loadForStage(url: string, mark: ImagePayload, svg: boolean): boolean {
+    const session = mark?.stage?.imageSession;
+    if (!session) {
+      if (application.global.env === 'node') {
+        // A direct request without a stage has no authority to use the global Node loader.
+        mark?.imageLoadFail(url);
+        return true;
+      }
+      return false;
+    }
+    session.load(url, svg).then(image => {
+      if (mark.stage?.imageSession === session) {
+        if (image) {
+          mark.imageLoadSuccess(url, image);
+        } else {
+          mark.imageLoadFail(url);
+        }
+      }
+      this.onLoadSuccessCb.forEach(cb => cb());
+    });
+    return true;
+  }
+
   static GetImage(url: string, mark: ImagePayload) {
+    if (ResourceLoader.loadForStage(url, mark, false)) {
+      return;
+    }
     const data = ResourceLoader.cache.get(url);
     if (data) {
       // 存在缓存
@@ -24,7 +51,7 @@ export class ResourceLoader {
         mark.imageLoadSuccess(url, data.data as HTMLImageElement);
       }
     } else {
-      ResourceLoader.loadImage(url, mark);
+      ResourceLoader.enqueueImage(url, mark);
       // data = { type: 'image', loadState: 'init' };
       // ResourceLoader.cache.set(url, data);
 
@@ -57,6 +84,9 @@ export class ResourceLoader {
   }
 
   static GetSvg(svgStr: string, mark: ImagePayload) {
+    if (ResourceLoader.loadForStage(svgStr, mark, true)) {
+      return;
+    }
     let data = ResourceLoader.cache.get(svgStr);
     if (data) {
       // 存在缓存
@@ -148,7 +178,8 @@ export class ResourceLoader {
           const data: ResourceData = { type: 'image', loadState: 'init' };
           ResourceLoader.cache.set(url, data);
 
-          data.dataPromise = application.global.loadImage(url);
+          // A queued browser request cannot inherit an intervening Node configuration.
+          data.dataPromise = application.global.env === 'node' ? undefined : application.global.loadImage(url);
           if (!data.dataPromise) {
             // 无法获取资源，修改缓存和mark状态
             data.loadState = 'fail';
@@ -199,6 +230,14 @@ export class ResourceLoader {
   }
 
   static loadImage(url: string, mark: ImagePayload) {
+    if (ResourceLoader.loadForStage(url, mark, false)) {
+      return;
+    }
+    ResourceLoader.enqueueImage(url, mark);
+  }
+
+  /** Non-Node environments retain the global image queue. */
+  private static enqueueImage(url: string, mark: ImagePayload) {
     // find url in toLoadAueue
     const index = getIndex(url, ResourceLoader.toLoadAueue);
     if (index !== -1) {

@@ -112,6 +112,26 @@ st.defaultLayer.add(sy);
 
 [更多 demo 和详细教程](https://visactor.io/vrender)
 
+## Node 图片加载
+
+默认关闭远程图片。需要启用时，由服务端创建图片源并传给 Node 应用。VTable 可以将同一个 `envParams` 对象作为 `modeParams` 传入。环境参数应与用户提交的图表或表格配置分开管理。
+
+```ts
+import * as canvas from 'canvas';
+import { createNodeVRenderApp } from '@visactor/vrender/entries/node';
+import { createHttpsImageSource } from '@visactor/vrender-kits/node/image-source';
+
+const envParams = {
+  ...canvas,
+  remoteImages: createHttpsImageSource({ hosts: ['assets.example.com'] })
+};
+const app = createNodeVRenderApp({ envParams });
+```
+
+请配置完整的 ASCII 域名。下载器仅接受 HTTPS 443，校验全部 A 和 AAAA 记录，直连已验证的 IP，并使用原域名验证 TLS 证书。拒绝重定向、本地路径、远程 SVG 和 GIF URL。单次下载总时限为 5 秒，最大 5 MiB。建议同时在网络层限制渲染服务的出站访问。
+
+PNG 和 JPEG（含 Base64 data URL）最多允许 16,777,216 像素，任一边不超过 16,384 像素。内联 SVG 需要 Resvg，仅支持不含链接、样式或外部资源的独立图形。图片失败时触发现有失败回调。图元绑定 Stage 后开始加载，释放 Stage 时取消未完成的下载。浏览器加载逻辑保持不变。
+
 # 相关链接
 
 - [官网](https://visactor.io/vrender)

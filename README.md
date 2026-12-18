@@ -112,6 +112,26 @@ st.defaultLayer.add(sy);
 
 [More demos and detailed tutorials](https://visactor.io/vrender)
 
+## Node image loading
+
+Remote images are disabled by default. To enable them, pass a server-owned source to the Node app. Use the same object as VTable's `modeParams` when embedding VRender. Keep environment parameters separate from user-supplied chart or table options.
+
+```ts
+import * as canvas from 'canvas';
+import { createNodeVRenderApp } from '@visactor/vrender/entries/node';
+import { createHttpsImageSource } from '@visactor/vrender-kits/node/image-source';
+
+const envParams = {
+  ...canvas,
+  remoteImages: createHttpsImageSource({ hosts: ['assets.example.com'] })
+};
+const app = createNodeVRenderApp({ envParams });
+```
+
+Use exact ASCII hostnames. The Node-only source accepts HTTPS on port 443, checks all A and AAAA answers and connects to a validated IP with the original TLS identity. Redirects, local paths, remote SVG and GIF URLs are rejected. A download has a 5 second deadline and a 5 MiB limit. Restrict the render worker's outbound network access to the expected image hosts as well.
+
+PNG and JPEG images (including Base64 data URLs) must fit within 16 megapixels (16,777,216 pixels), at most 16,384 pixels on either axis. Inline SVG requires Resvg and is limited to self-contained shapes without links, styles or external resources. Failed images use the existing failure callback. Attach graphics to a stage to begin loading. Release the stage to cancel outstanding requests. The browser loader is unchanged.
+
 # Related Links
 
 - [Official website](https://visactor.io/vrender)

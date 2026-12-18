@@ -46,6 +46,7 @@ import { EventTarget, CustomEvent } from '../event';
 import { DefaultTransform } from './config';
 import { application } from '../application';
 import { CustomPath2D } from '../common/custom-path2d';
+import { isNodeEnv } from '../env-check';
 import { ResourceLoader } from '../resource-loader/loader';
 import { AttributeUpdateType, IContainPointMode, UpdateTag } from '../common/enums';
 import { BoundsContext } from '../common/bounds-context';
@@ -2955,6 +2956,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     if (this.stage !== stage || this.layer !== layer) {
       this.stage = stage;
       this.layer = layer;
+      this.bindStageImages(previousStage);
       if (
         this.currentStates?.length ||
         this.boundSharedStateScope ||
@@ -3038,6 +3040,26 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     this.layer = null as any;
     if (this.shadowRoot) {
       this.shadowRoot.detachStageForRelease?.();
+    }
+  }
+
+  /** Re-authorize string resources when a graphic moves between Node stages. */
+  protected bindStageImages(previous?: IStage) {
+    const stage = this.stage;
+    if (this.resources && (stage?.imageSession || previous?.imageSession) && stage !== previous) {
+      this.resources.forEach((resource, source) => {
+        if (typeof source === 'string') {
+          resource.state = 'loading';
+          resource.data = undefined;
+          if (stage?.imageSession) {
+            if (source.startsWith('<svg')) {
+              ResourceLoader.GetSvg(source, this);
+            } else {
+              ResourceLoader.GetImage(source, this);
+            }
+          }
+        }
+      });
     }
   }
 
@@ -3142,6 +3164,11 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     this.resources.set(url, cache);
     if (typeof image === 'string') {
       cache.state = 'loading';
+      // An app-scoped Node graphic may be created before the legacy global has an environment.
+      if (!this.stage && isNodeEnv()) {
+        this.backgroundImg = this.backgroundImg || background;
+        return;
+      }
       if (image.startsWith('<svg')) {
         // TODO 封装isSvg到@visactor/vutils
         ResourceLoader.GetSvg(image, this);

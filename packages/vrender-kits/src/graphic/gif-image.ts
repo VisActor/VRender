@@ -1,4 +1,5 @@
 import type { IImageGraphicAttribute, ISetAttributeContext } from '@visactor/vrender-core';
+import { isNodeEnv } from '@visactor/vrender-core/env';
 import { application } from '@visactor/vrender-core/application';
 import { Image, ResourceLoader } from '@visactor/vrender-core';
 import type { ITimeline } from '@visactor/vrender-core';
@@ -30,6 +31,10 @@ export class GifImage extends Image implements IGifImage {
 
   loadGif() {
     if (isString(this.attribute.gifImage)) {
+      // Node cannot route animated URLs through the generic file fetcher.
+      if (this.stage?.imageSession || isNodeEnv()) {
+        return;
+      }
       ResourceLoader.GetFile(this.attribute.gifImage, 'arrayBuffer')
         .then((res: ArrayBuffer) => {
           const gif = parseGIF(res);

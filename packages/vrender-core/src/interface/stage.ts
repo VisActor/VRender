@@ -156,6 +156,7 @@ export interface IOption3D {
 
 // TODO 命名方式
 export interface IStage extends INode {
+  readonly imageSession?: import('./global').IImageSession;
   stage?: IStage;
   parent: IStage | null;
   // rootNode: IStage;

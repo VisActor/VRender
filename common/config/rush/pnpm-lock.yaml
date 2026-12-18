@@ -529,6 +529,9 @@ importers:
       gifuct-js:
         specifier: 2.1.2
         version: 2.1.2
+      ipaddr.js:
+        specifier: 2.5.0
+        version: 2.5.0
       lottie-web:
         specifier: ^5.12.2
         version: 5.13.0
@@ -551,6 +554,9 @@ importers:
       '@types/jest':
         specifier: ^26.0.0
         version: 26.0.24
+      '@types/node':
+        specifier: '*'
+        version: 25.6.0
       '@types/node-fetch':
         specifier: 2.6.4
         version: 2.6.4
@@ -4035,6 +4041,10 @@ packages:
   invert-kv@1.0.0:
     resolution: {integrity: sha512-xgs2NH9AE66ucSq4cNG1nhSFghr5l6tdL15Pk+jl46bmmBapgoaY/AacXyaDznAqmGL99TiLSQgO/XazFSKYeQ==}
     engines: {node: '>=0.10.0'}
+
+  ipaddr.js@2.5.0:
+    resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
+    engines: {node: '>= 10'}
 
   is-absolute@1.0.0:
     resolution: {integrity: sha512-dOWoqflvcydARa360Gvv18DZ/gRuHKi2NU/wU5X1ZFzdYfH29nkiNZsF3mp4OJ3H4yo9Mx8A/uAGNzpzPN3yBA==}
@@ -10443,6 +10453,8 @@ snapshots:
   inversify@6.0.1: {}
 
   invert-kv@1.0.0: {}
+
+  ipaddr.js@2.5.0: {}
 
   is-absolute@1.0.0:
     dependencies:

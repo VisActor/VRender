@@ -365,8 +365,10 @@ export class Group extends Graphic<IGroupGraphicAttribute> implements IGroup {
       this.registeredActiveScopes?.size ||
       this.sharedStateDirty;
     if (this.stage !== stage) {
+      const lastStage = this.stage;
       this.stage = stage;
       this.layer = layer;
+      this.bindStageImages(lastStage);
       if (needsSharedStateTreeSync) {
         this.ensureSharedStateScopeBound();
         this.syncSharedStateScopeBindingOnTreeChange(true, inheritedSharedStateScope);

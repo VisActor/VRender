@@ -2,7 +2,7 @@
  * @jest-environment node
  */
 
-import { createNodeVRenderApp, createRect, vglobal, type IApp } from '../../src';
+import { createNodeVRenderApp, createImage, createRect, vglobal, type IApp } from '../../src';
 
 declare const require: any;
 
@@ -126,6 +126,29 @@ describe('node app-scoped runtime', () => {
       expect(renderNodeRectStage(app)).toBeGreaterThan(0);
       expect(renderNodeRectStage(app)).toBeGreaterThan(0);
     } finally {
+      app.release();
+    }
+  });
+
+  test('binds images to their Node stage before decoding without legacy global setup', async () => {
+    const decode = jest.fn(async (_bytes: Uint8Array) => ({ width: 1, height: 1 }));
+    const app = createNodeVRenderApp({ envParams: { ...CanvasPkg, loadImage: decode } });
+    const stage = app.createStage({ width: 80, height: 60, autoRender: false, autoRefresh: false });
+    try {
+      const source =
+        'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8DwHwAFgAI/evF+WQAAAABJRU5ErkJggg==';
+      const image = createImage({ image: source, width: 1, height: 1 });
+      const remote = createImage({ image: 'https://assets.example.test/logo.png', width: 1, height: 1 });
+      expect(decode).not.toHaveBeenCalled();
+      stage.defaultLayer.add(image);
+      stage.defaultLayer.add(remote);
+      await new Promise(resolve => setTimeout(resolve, 0));
+      expect(decode).toHaveBeenCalledTimes(1);
+      expect(require('buffer').Buffer.isBuffer(decode.mock.calls[0][0])).toBe(true);
+      expect(image.resources.get(source).state).toBe('success');
+      expect(remote.resources.get('https://assets.example.test/logo.png').state).toBe('fail');
+    } finally {
+      stage.release();
       app.release();
     }
   });

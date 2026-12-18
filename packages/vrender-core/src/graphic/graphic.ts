@@ -35,6 +35,7 @@ import type {
   IAnimateTarget,
   IGlyphGraphicAttribute,
   IGroup,
+  IImageGraphicAttribute,
   ILayer,
   IPickerService,
   IShadowRoot,
@@ -46,6 +47,7 @@ import { EventTarget, CustomEvent } from '../event';
 import { DefaultTransform } from './config';
 import { application } from '../application';
 import { CustomPath2D } from '../common/custom-path2d';
+import { isNodeEnv } from '../env-check';
 import { ResourceLoader } from '../resource-loader/loader';
 import { AttributeUpdateType, IContainPointMode, UpdateTag } from '../common/enums';
 import { BoundsContext } from '../common/bounds-context';
@@ -2955,6 +2957,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     if (this.stage !== stage || this.layer !== layer) {
       this.stage = stage;
       this.layer = layer;
+      this.bindStageImages(previousStage);
       if (
         this.currentStates?.length ||
         this.boundSharedStateScope ||
@@ -3034,11 +3037,49 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     this.stateEngine = undefined;
     this.stateEngineCompiledDefinitions = undefined;
     this.sharedStateDirty = false;
+    const previousStage = this.stage;
     this.stage = null as any;
+    if (previousStage?.imageSession) {
+      this.bindStageImages(previousStage);
+    }
     this.layer = null as any;
     if (this.shadowRoot) {
       this.shadowRoot.detachStageForRelease?.();
     }
+  }
+
+  /** Invalidate Node-owned bytes on detach and resume deferred sources under the destination's policy. */
+  protected bindStageImages(previous?: IStage) {
+    const stage = this.stage;
+    if (!this.resources || stage === previous) {
+      return;
+    }
+    const changesSession = stage?.imageSession !== previous?.imageSession;
+    const { image, background, texture } = this.attribute as IImageGraphicAttribute;
+    const backgroundSource = (background as any)?.background ?? background;
+    this.resources.forEach((resource, source) => {
+      if (typeof source !== 'string') {
+        return;
+      }
+      // A replaced URL may still be shared by another attribute. Only carry live sources across stages.
+      if (source !== image && source !== backgroundSource && source !== texture) {
+        this.resources.delete(source);
+        return;
+      }
+      if (!changesSession && resource.state !== 'init') {
+        return;
+      }
+      // An unbound graphic has no loader. Keep the pending state across a separate remove/add pair.
+      resource.data = undefined;
+      resource.state = stage ? 'loading' : 'init';
+      if (stage) {
+        if (source.startsWith('<svg')) {
+          ResourceLoader.GetSvg(source, this);
+        } else {
+          ResourceLoader.GetImage(source, this);
+        }
+      }
+    });
   }
 
   setStageToShadowRoot(stage?: IStage, layer?: ILayer) {
@@ -3141,6 +3182,13 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     };
     this.resources.set(url, cache);
     if (typeof image === 'string') {
+      // An app-scoped Node graphic may be created before the legacy global has an environment.
+      if (!this.stage && isNodeEnv()) {
+        cache.state = 'init';
+        cache.data = undefined;
+        this.backgroundImg = this.backgroundImg || background;
+        return;
+      }
       cache.state = 'loading';
       if (image.startsWith('<svg')) {
         // TODO 封装isSvg到@visactor/vutils
@@ -3175,7 +3223,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
       return;
     }
     const res = this.resources.get(url);
-    if (!res) {
+    if (!res || res.state === 'init') {
       return;
     }
     res.state = 'success';
@@ -3196,7 +3244,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
       return;
     }
     const res = this.resources.get(url);
-    if (!res) {
+    if (!res || res.state === 'init') {
       return;
     }
     res.state = 'fail';

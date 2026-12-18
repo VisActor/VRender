@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@visactor/vrender-kits",
+      "comment": "fix(vrender-kits): Prevent SSRF by disabling remote images by default in Node.js. Use createHttpsImageSource to allow trusted HTTPS hosts. Resume deferred GIF loading when a graphic joins a browser stage. (#2183)",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@visactor/vrender-kits"
+}

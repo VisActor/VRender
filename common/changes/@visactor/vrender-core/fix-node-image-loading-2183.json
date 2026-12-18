@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@visactor/vrender-core",
+      "comment": "fix(vrender-core): Reload only the images, backgrounds and textures still in use when graphics move between stages. (#2183)",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@visactor/vrender-core"
+}

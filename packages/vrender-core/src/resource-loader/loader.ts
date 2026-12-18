@@ -1,4 +1,4 @@
-import type { IImage, ImagePayload, ResourceData } from '../interface';
+import type { ImagePayload, ResourceData } from '../interface';
 import { application } from '../application';
 
 const PARALLEL_NUMBER = 10;
@@ -10,26 +10,47 @@ export class ResourceLoader {
 
   /** Stage-owned requests must never consult the process-wide URL cache or queue. */
   private static loadForStage(url: string, mark: ImagePayload, svg: boolean): boolean {
-    const session = mark?.stage?.imageSession;
-    if (!session) {
-      if (application.global.env === 'node') {
-        // A direct request without a stage has no authority to use the global Node loader.
-        mark?.imageLoadFail(url);
-        return true;
-      }
+    const stage = mark?.stage;
+    const session = stage?.imageSession;
+    const owner = stage?.window?.global;
+    let request: Promise<HTMLImageElement | ImageData | null>;
+    if (session) {
+      request = session.load(url, svg);
+    } else if (owner?.env === 'browser' && application.global.env !== 'browser') {
+      // A browser app can coexist with a legacy Node global. Use its own loader in that case.
+      request = (svg ? owner.loadSvg(url) : owner.loadImage(url)).then(result => result?.data);
+    } else if (application.global.env === 'node') {
+      // A direct request without a stage has no authority to use the global Node loader.
+      mark?.imageLoadFail(url);
+      return true;
+    } else {
       return false;
     }
-    session.load(url, svg).then(image => {
-      if (mark.stage?.imageSession === session) {
-        if (image) {
-          mark.imageLoadSuccess(url, image);
-        } else {
-          mark.imageLoadFail(url);
+    request
+      .catch(() => null)
+      .then(image => {
+        if (mark.stage?.imageSession === session) {
+          if (image) {
+            mark.imageLoadSuccess(url, image as HTMLImageElement);
+          } else {
+            mark.imageLoadFail(url);
+          }
         }
-      }
-      this.onLoadSuccessCb.forEach(cb => cb());
-    });
+        this.onLoadSuccessCb.forEach(cb => cb());
+      });
     return true;
+  }
+
+  /** Drop browser callbacks that arrive after the graphic has crossed into a Node session. */
+  private static finishBrowserImage(mark: ImagePayload, url: string, image?: HTMLImageElement) {
+    if (mark.stage?.imageSession) {
+      return;
+    }
+    if (image) {
+      mark.imageLoadSuccess(url, image);
+    } else {
+      mark.imageLoadFail(url);
+    }
   }
 
   static GetImage(url: string, mark: ImagePayload) {
@@ -42,7 +63,7 @@ export class ResourceLoader {
       if (data.loadState === 'fail') {
         // 资源请求失败，修改mark状态
         application.global.getRequestAnimationFrame()(() => {
-          mark.imageLoadFail(url);
+          ResourceLoader.finishBrowserImage(mark, url);
         });
       } else if (data.loadState === 'init' || data.loadState === 'loading') {
         // 资源padding队列加入mark信息
@@ -93,7 +114,7 @@ export class ResourceLoader {
       if (data.loadState === 'fail') {
         // 资源请求失败，修改mark状态
         application.global.getRequestAnimationFrame()(() => {
-          mark.imageLoadFail(svgStr);
+          ResourceLoader.finishBrowserImage(mark, svgStr);
         });
       } else if (data.loadState === 'init' || data.loadState === 'loading') {
         // 资源padding队列加入mark信息
@@ -119,23 +140,14 @@ export class ResourceLoader {
             data.loadState = res?.data ? 'success' : 'fail';
             data.data = res?.data;
             // 遍历资源padding队列，更新mark信息
-            data.waitingMark?.map((mark: IImage, index) => {
-              if (res?.data) {
-                data.loadState = 'success';
-                data.data = res.data;
-                mark.imageLoadSuccess(svgStr, res.data as HTMLImageElement);
-              } else {
-                data.loadState = 'fail';
-                mark.imageLoadFail(svgStr);
-              }
-            });
+            data.waitingMark?.forEach(mark =>
+              ResourceLoader.finishBrowserImage(mark, svgStr, res?.data as HTMLImageElement)
+            );
             data.waitingMark && (data.waitingMark = []);
           })
           .catch(() => {
             data.loadState = 'fail';
-            data.waitingMark?.map((mark: IImage) => {
-              mark.imageLoadFail(svgStr);
-            });
+            data.waitingMark?.forEach(mark => ResourceLoader.finishBrowserImage(mark, svgStr));
             data.waitingMark && (data.waitingMark = []);
           });
       }
@@ -184,7 +196,7 @@ export class ResourceLoader {
             // 无法获取资源，修改缓存和mark状态
             data.loadState = 'fail';
             // mark.imageLoadFail(url);
-            marks.forEach(mark => mark.imageLoadFail(url));
+            marks.forEach(mark => ResourceLoader.finishBrowserImage(mark, url));
           } else {
             // 资源padding队列加入mark信息
             // data.waitingMark = [mark];
@@ -194,18 +206,9 @@ export class ResourceLoader {
               data.loadState = res?.data ? 'success' : 'fail';
               data.data = res?.data;
               // 遍历资源padding队列，更新mark信息
-              data.waitingMark?.map((mark: IImage, index) => {
-                if (res?.data) {
-                  data.loadState = 'success';
-                  data.data = res.data;
-                  // console.log(mark.attribute.y)
-                  mark.imageLoadSuccess(url, res.data as HTMLImageElement);
-                } else {
-                  data.loadState = 'fail';
-                  mark.imageLoadFail(url);
-                }
-              });
-
+              data.waitingMark?.forEach(mark =>
+                ResourceLoader.finishBrowserImage(mark, url, res?.data as HTMLImageElement)
+              );
               data.waitingMark && (data.waitingMark = []);
             });
 

@@ -27,6 +27,8 @@ export interface IWindowParams {
 export interface IWindow
   extends Releaseable,
     Omit<IEventElement, 'on' | 'off' | 'once' | 'emit' | 'removeAllListeners'> {
+  /** Runtime owning this window, when provided by the host. */
+  readonly global?: IGlobal;
   hooks: {
     onChange: ISyncHook<[number, number, number, number]>;
   };

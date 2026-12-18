@@ -3036,31 +3036,39 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     this.stateEngine = undefined;
     this.stateEngineCompiledDefinitions = undefined;
     this.sharedStateDirty = false;
+    const previousStage = this.stage;
     this.stage = null as any;
+    if (previousStage?.imageSession) {
+      this.bindStageImages(previousStage);
+    }
     this.layer = null as any;
     if (this.shadowRoot) {
       this.shadowRoot.detachStageForRelease?.();
     }
   }
 
-  /** Re-authorize string resources when a graphic moves between Node stages. */
+  /** Invalidate Node-owned bytes on detach and resume deferred sources under the destination's policy. */
   protected bindStageImages(previous?: IStage) {
     const stage = this.stage;
-    if (this.resources && (stage?.imageSession || previous?.imageSession) && stage !== previous) {
-      this.resources.forEach((resource, source) => {
-        if (typeof source === 'string') {
-          resource.state = 'loading';
-          resource.data = undefined;
-          if (stage?.imageSession) {
-            if (source.startsWith('<svg')) {
-              ResourceLoader.GetSvg(source, this);
-            } else {
-              ResourceLoader.GetImage(source, this);
-            }
-          }
-        }
-      });
+    if (!this.resources || stage === previous) {
+      return;
     }
+    const changesSession = stage?.imageSession !== previous?.imageSession;
+    this.resources.forEach((resource, source) => {
+      if (typeof source !== 'string' || (!changesSession && resource.state !== 'init')) {
+        return;
+      }
+      // An unbound graphic has no loader. Keep the pending state across a separate remove/add pair.
+      resource.data = undefined;
+      resource.state = stage ? 'loading' : 'init';
+      if (stage) {
+        if (source.startsWith('<svg')) {
+          ResourceLoader.GetSvg(source, this);
+        } else {
+          ResourceLoader.GetImage(source, this);
+        }
+      }
+    });
   }
 
   setStageToShadowRoot(stage?: IStage, layer?: ILayer) {
@@ -3163,12 +3171,14 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     };
     this.resources.set(url, cache);
     if (typeof image === 'string') {
-      cache.state = 'loading';
       // An app-scoped Node graphic may be created before the legacy global has an environment.
       if (!this.stage && isNodeEnv()) {
+        cache.state = 'init';
+        cache.data = undefined;
         this.backgroundImg = this.backgroundImg || background;
         return;
       }
+      cache.state = 'loading';
       if (image.startsWith('<svg')) {
         // TODO 封装isSvg到@visactor/vutils
         ResourceLoader.GetSvg(image, this);
@@ -3202,7 +3212,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
       return;
     }
     const res = this.resources.get(url);
-    if (!res) {
+    if (!res || res.state === 'init') {
       return;
     }
     res.state = 'success';
@@ -3223,7 +3233,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
       return;
     }
     const res = this.resources.get(url);
-    if (!res) {
+    if (!res || res.state === 'init') {
       return;
     }
     res.state = 'fail';

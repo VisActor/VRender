@@ -60,13 +60,17 @@ export function createImageSession(services: NodeImageServices): IImageSession {
       } catch {
         return null;
       }
-      if (!pending.has(key)) {
-        pending.set(
-          key,
-          run(source, svg).finally(() => pending.delete(key))
-        );
+      const existing = pending.get(key);
+      if (existing) {
+        return existing;
       }
-      return pending.get(key);
+      const request = run(source, svg);
+      pending.set(key, request);
+      try {
+        return await request;
+      } finally {
+        pending.delete(key);
+      }
     },
     /** Cancel active downloads and settle every queued consumer. */
     release() {

@@ -35,6 +35,7 @@ import type {
   IAnimateTarget,
   IGlyphGraphicAttribute,
   IGroup,
+  IImageGraphicAttribute,
   ILayer,
   IPickerService,
   IShadowRoot,
@@ -3054,8 +3055,18 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
       return;
     }
     const changesSession = stage?.imageSession !== previous?.imageSession;
+    const { image, background, texture } = this.attribute as IImageGraphicAttribute;
+    const backgroundSource = (background as any)?.background ?? background;
     this.resources.forEach((resource, source) => {
-      if (typeof source !== 'string' || (!changesSession && resource.state !== 'init')) {
+      if (typeof source !== 'string') {
+        return;
+      }
+      // A replaced URL may still be shared by another attribute. Only carry live sources across stages.
+      if (source !== image && source !== backgroundSource && source !== texture) {
+        this.resources.delete(source);
+        return;
+      }
+      if (!changesSession && resource.state !== 'init') {
         return;
       }
       // An unbound graphic has no loader. Keep the pending state across a separate remove/add pair.

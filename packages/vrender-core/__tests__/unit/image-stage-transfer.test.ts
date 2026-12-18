@@ -73,6 +73,60 @@ describe('image ownership across Node and browser stages', () => {
     });
   });
 
+  describe.each(['direct', 'detach', 'fast detach'])('replaced sources on %s transfer', route => {
+    test.each(['image', 'background'])('requests only the current %s in the next Node session', async key => {
+      const mark = key === 'image' ? new Image({ image: url }) : new Group({ background: url });
+      mark.setStage(node);
+      mark.setAttribute(key, url + '?second');
+      const current = url + '?current';
+      mark.setAttributes({ [key]: current });
+      await flushImages();
+      if (route === 'detach') {
+        mark.setStage(null);
+      } else if (route === 'fast detach') {
+        mark.detachStageForRelease();
+      }
+      const load = jest.fn(async () => browser.data);
+      destination = { ...destination, imageSession: { load, release: jest.fn() } };
+      mark.setStage(destination);
+      await flushImages();
+      expect(load.mock.calls).toEqual([[current, false]]);
+      expect(mark.resources.get(current).data).toBe(browser.data);
+      expect(destination.renderNextFrame).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  test('keeps shared backgrounds, inline SVG and external textures while dropping replaced sources', async () => {
+    const texture = url + '?texture';
+    const mark = new Image({ image: url, background: { background: url }, texture });
+    mark.setStage(node);
+    mark.setAttribute('image', svg);
+    await flushImages();
+    destination.window = { global: browser } as unknown as IStage['window'];
+    mark.setStage(destination);
+    await flushImages();
+    expect(browser.loadImage.mock.calls).toEqual([[url], [texture]]);
+    expect(browser.loadSvg.mock.calls).toEqual([[svg]]);
+    mark.setAttributes({ background: { background: texture }, texture: 'circle', image: texture });
+    const load = jest.fn(async () => decoded);
+    node.imageSession.load = load;
+    mark.setStage(node);
+    await flushImages();
+    expect(load.mock.calls).toEqual([[texture, false]]);
+    expect(mark.getImageElement()).toBe(decoded);
+  });
+
+  test('skips superseded deferred URLs and cleared backgrounds on first browser attachment', async () => {
+    const mark = new Image({ image: url, background: url + '?background', texture: url + '?texture' });
+    mark.setAttributes({ image: svg, background: 'red', texture: 'circle' });
+    application.global = browser as unknown as IGlobal;
+    mark.setStage(destination);
+    await flushImages();
+    expect(browser.loadImage).not.toHaveBeenCalled();
+    expect(browser.loadSvg.mock.calls).toEqual([[svg]]);
+    expect(mark.getImageElement()).toBe(browser.data);
+  });
+
   test('resumes inline SVG on first browser attachment after construction in Node', async () => {
     const mark = new Image({ image: svg });
     application.global = browser as unknown as IGlobal;

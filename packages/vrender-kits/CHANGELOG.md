@@ -1,6 +1,13 @@
 # Change Log - @visactor/vrender-kits
 
-This log was last generated on Thu, 03 Dec 2026 08:17:06 GMT and should not be manually modified.
+This log was last generated on Sat, 19 Dec 2026 04:06:01 GMT and should not be manually modified.
+
+## 1.1.19
+Sat, 19 Dec 2026 04:06:01 GMT
+
+### Patches
+
+- fix(vrender-kits): Prevent SSRF by disabling remote images by default in Node.js. Use createHttpsImageSource to allow trusted HTTPS hosts. Resume deferred GIF loading when a graphic joins a browser stage. (#2183)
 
 ## 1.1.18
 Thu, 03 Dec 2026 08:17:06 GMT

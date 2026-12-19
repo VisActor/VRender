@@ -1,3 +1,27 @@
+# v1.1.19
+
+2026-12-18
+
+**🐛 问题修复**
+
+- **@visactor/vrender-core**: 图元在不同 Stage 之间移动时，仅重新加载仍在使用的图片、背景和纹理。（#2183）
+- **@visactor/vrender-kits**: Node.js 默认禁用远程图片加载以防范 SSRF。可通过 createHttpsImageSource 指定可信的 HTTPS 图片域名。图元绑定到浏览器的 Stage 后会恢复延迟的 GIF 加载。（#2183）
+
+**完整更新日志**: https://github.com/VisActor/VRender/compare/v1.1.18...v1.1.19
+
+# v1.1.18
+
+2026-12-04
+
+
+**🐛 功能修复**
+
+- **vrender-core**: preserve arc padding across border draws
+
+
+
+[更多详情请查看 v1.1.18](https://github.com/VisActor/VRender/releases/tag/v1.1.18)
+
 # v1.1.17
 
 2026-11-24

@@ -3,6 +3,14 @@
 import { Circle, Rect, EventManager, FederatedPointerEvent, Group } from '../../src/index';
 import { createBrowserStage, createCanvas, removeDom } from '../util';
 
+// Reproduce the coordinates supplied by EventSystem to picking and its canvas-position cache.
+function setPointerPosition(event: FederatedPointerEvent, x: number, y: number) {
+  for (const point of [event.global, event.canvas, event.viewport]) {
+    point.x = x;
+    point.y = y;
+  }
+}
+
 describe('EventManager', () => {
   // let layer;
   let group;
@@ -178,7 +186,7 @@ describe('EventManager', () => {
     expect(pointerleaveSpy).toBeCalledTimes(1);
   });
 
-  xit('should fire pointerupoutside only on relevant & still mounted targets', () => {
+  it('should fire pointerupoutside only on relevant & still mounted targets', () => {
     const manager = new EventManager(stage);
 
     const eventSpy = jest.fn();
@@ -197,19 +205,17 @@ describe('EventManager', () => {
     on.pointerId = 1;
     on.button = 1;
     on.type = 'pointerdown';
-    on.global.x = 40;
-    on.global.y = 20;
+    setPointerPosition(on, 60, 38);
 
     off.pointerId = 1;
     off.button = 1;
     off.type = 'pointerup';
-    off.global.x = 150;
-    off.global.y = 150;
+    setPointerPosition(off, 150, 150);
 
     manager.mapEvent(on);
-    expect(manager.trackingData(1).pressTargetsByButton[1][3]).toEqual(target);
+    expect(manager.trackingData(1).pressTargetsByButton[1].slice(-1)[0]).toBe(target);
 
-    target.dispose();
+    group.removeChild(target);
     manager.mapEvent(off);
 
     // "target" unmounted so it shouldn't get a pointerupoutside
@@ -224,7 +230,7 @@ describe('EventManager', () => {
     expect(layerSpy).toHaveBeenCalledOnce();
   });
 
-  xit('should fire pointerout on the most specific mounted ancestor of pointerover target', () => {
+  it('should fire pointerout on the most specific mounted ancestor of pointerover target', () => {
     const manager = new EventManager(stage);
     const container = group;
     const over = target;
@@ -253,20 +259,18 @@ describe('EventManager', () => {
 
     on.pointerId = 1;
     on.type = 'pointerover';
-    on.global.x = 40;
-    on.global.y = 20;
+    setPointerPosition(on, 60, 38);
 
     off.pointerId = 1;
     off.type = 'pointermove';
-    off.global.x = 150;
-    off.global.y = 150;
+    setPointerPosition(off, 150, 150);
 
     manager.mapEvent(on);
 
     expect(orgOverSpy).toHaveBeenCalledOnce();
     expect(orgContainerOverSpy).toHaveBeenCalledOnce();
 
-    over.dispose();
+    container.removeChild(over);
 
     manager.mapEvent(off);
 

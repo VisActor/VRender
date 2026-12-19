@@ -6,15 +6,13 @@ import {
   type IEnvContribution,
   type IGlobal
 } from '@visactor/vrender-core';
-// import { loadTaroContributions } from '../../../kits';
+import { createImageSession, type NodeImageServices } from './image-session';
 
 type Canvas = any;
 
-type NodePkg = {
+type NodePkg = NodeImageServices & {
   createCanvas: (width: number, height: number, type?: 'pdf' | 'svg') => Canvas;
   createImageData: (data: Uint8ClampedArray, width: number, height?: number) => ImageData;
-  loadImage: (src: string | any, options?: any) => Promise<any>;
-  Resvg?: any;
 };
 
 // let last = 0;
@@ -31,13 +29,16 @@ type NodePkg = {
 export class NodeEnvContribution extends BaseEnvContribution implements IEnvContribution {
   type: EnvType = 'node';
   pkg: NodePkg;
+  private directImages?: ReturnType<typeof createImageSession>;
   _lastTime: number = 0;
   supportEvent: boolean = false;
 
   configure(service: IGlobal, pkg: NodePkg) {
     if (service.env === this.type) {
       service.setActiveEnvContribution(this);
+      this.directImages?.release();
       this.pkg = pkg;
+      this.directImages = createImageSession(pkg);
     }
   }
 
@@ -107,44 +108,21 @@ export class NodeEnvContribution extends BaseEnvContribution implements IEnvCont
       });
   }
 
-  loadImage(url: string): Promise<{
-    loadState: 'success' | 'fail';
-    data: HTMLImageElement | null;
-  }> {
-    const { loadImage } = this.getNodePackage('loadImage', 'loadImage');
-    if (loadImage) {
-      return loadImage(url)
-        .then((image: any) => {
-          const loadState: 'success' | 'fail' = image ? 'success' : 'fail';
-          return {
-            loadState,
-            data: image as HTMLImageElement
-          };
-        })
-        .catch(() => {
-          return {
-            loadState: 'fail',
-            data: null
-          } as any;
-        });
-    }
-    return Promise.reject(new Error('node-canvas loadImage could not be found!'));
+  /** Each Stage owns its queue even when multiple apps share this contribution. */
+  createImageSession() {
+    return createImageSession(this.pkg);
   }
 
-  // 此处的
-  loadSvg(svgStr: string): Promise<{
-    loadState: 'success' | 'fail';
-    data: HTMLImageElement | null;
-  }> {
-    // // eslint-disable-next-line @typescript-eslint/no-var-requires
-    // const { Resvg } = require('@resvg/resvg-js');
-    const Resvg = this.getNodePackage('loadSvg').Resvg;
-    if (!Resvg) {
-      return Promise.reject(new Error('@resvg/resvg-js svgParser could not be found!'));
-    }
-    const resvg = new Resvg(svgStr);
-    const pngData = resvg.render().asPng();
-    return this.loadImage(pngData as unknown as string);
+  /** Preserve the public environment result contract for direct callers. */
+  async loadImage(url: string) {
+    const data = (await this.directImages?.load(url, false)) ?? null;
+    return { loadState: data ? ('success' as const) : ('fail' as const), data };
+  }
+
+  /** Rasterize inline shapes without allowing references to external resources. */
+  async loadSvg(svgStr: string) {
+    const data = (await this.directImages?.load(svgStr, true)) ?? null;
+    return { loadState: data ? ('success' as const) : ('fail' as const), data };
   }
 
   createCanvas(params: any): Canvas {
@@ -216,8 +194,9 @@ export class NodeEnvContribution extends BaseEnvContribution implements IEnvCont
     return;
   }
 
+  /** Stop direct environment requests when the environment is replaced. */
   release(...params: any): void {
-    return;
+    this.directImages?.release();
   }
 
   createOffscreenCanvas(params: ICreateCanvasParams) {

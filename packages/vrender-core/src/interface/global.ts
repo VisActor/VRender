@@ -28,11 +28,18 @@ export interface ILoader {
   loadJson: (url: string) => JSON;
 }
 
+/** A stage owns its image tasks, including cancellation and in-flight deduplication. */
+export interface IImageSession {
+  load: (source: string, svg: boolean) => Promise<HTMLImageElement | null>;
+  release: () => void;
+}
+
 export interface IEnvContribution
   extends IContribution<IGlobal>,
     Omit<IEventElement, 'on' | 'off' | 'once' | 'emit' | 'removeAllListeners'> {
   // 当前代码所运行的环境
   type: EnvType;
+  createImageSession?: () => IImageSession;
 
   // 是否支持事件
   // node环境不需要事件
@@ -175,6 +182,7 @@ export type CreateDOMParamsType = {
 export interface IGlobal extends Omit<IEventElement, 'on' | 'off' | 'once' | 'emit' | 'removeAllListeners'> {
   // 当前代码所运行的环境
   env: EnvType;
+  createImageSession?: () => IImageSession;
 
   // 设备的dpr
   devicePixelRatio: number;

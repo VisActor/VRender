@@ -29,6 +29,7 @@ export interface ResourceData {
 }
 
 export interface ImagePayload {
+  readonly stage?: import('./stage').IStage;
   imageLoadFail: (url: string) => void;
   imageLoadSuccess: (url: string, data: HTMLImageElement) => void;
 }

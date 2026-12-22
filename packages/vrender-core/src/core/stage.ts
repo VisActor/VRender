@@ -193,6 +193,7 @@ export class Stage extends Group implements IStage {
   view3dTranform: boolean;
   readonly window: IWindow;
   private readonly global: IGlobal;
+  readonly imageSession?: IStage['imageSession'];
   readonly renderService: IRenderService;
   protected pickerService?: IPickerService;
   private readonly windowFactory: () => IWindow;
@@ -261,6 +262,7 @@ export class Stage extends Group implements IStage {
       afterClearRect: new SyncHook(['stage'])
     };
     this.global = deps.global ?? application.global;
+    this.imageSession = this.global.createImageSession?.();
     if (!this.global.env && isBrowserEnv()) {
       // 如果是浏览器环境，默认设置env
       this.global.setEnv('browser');
@@ -270,7 +272,7 @@ export class Stage extends Group implements IStage {
       deps.pickerServiceFactory ??
       (deps.pickerService
         ? () => deps.pickerService as IPickerService
-        : (application.pickerServiceFactory ?? (() => new DefaultGlobalPickerService())));
+        : application.pickerServiceFactory ?? (() => new DefaultGlobalPickerService()));
     this.window = deps.window ?? this.windowFactory();
     this.renderService =
       deps.renderService ??
@@ -1114,6 +1116,7 @@ export class Stage extends Group implements IStage {
   }
 
   release() {
+    this.imageSession?.release();
     super.release();
 
     this.hooks.beforeRender.unTap('constructor', this.beforeRender);

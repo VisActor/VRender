@@ -370,6 +370,11 @@ export class DefaultGlobal extends EventListenerManager implements IGlobal {
     return this.envContribution.mapToCanvasPoint(event, domElement);
   }
 
+  /** Snapshot the active environment before any asynchronous resource work. */
+  createImageSession() {
+    return this.envContribution?.createImageSession?.();
+  }
+
   loadImage(url: string) {
     if (!this._env) {
       this.setEnv('browser');

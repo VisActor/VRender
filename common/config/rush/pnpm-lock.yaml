@@ -22,7 +22,7 @@ importers:
         specifier: ~0.5.7
         version: 0.5.7
       '@visactor/vrender':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../packages/vrender
       '@visactor/vutils':
         specifier: ~1.0.29
@@ -95,7 +95,7 @@ importers:
   ../../packages/react-vrender:
     dependencies:
       '@visactor/vrender':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender
       '@visactor/vutils':
         specifier: ~1.0.29
@@ -168,10 +168,10 @@ importers:
   ../../packages/react-vrender-utils:
     dependencies:
       '@visactor/react-vrender':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../react-vrender
       '@visactor/vrender':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender
       '@visactor/vutils':
         specifier: ~1.0.29
@@ -241,16 +241,16 @@ importers:
   ../../packages/vrender:
     dependencies:
       '@visactor/vrender-animate':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-animate
       '@visactor/vrender-components':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-components
       '@visactor/vrender-core':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-core
       '@visactor/vrender-kits':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-kits
     devDependencies:
       '@internal/bundler':
@@ -323,7 +323,7 @@ importers:
   ../../packages/vrender-animate:
     dependencies:
       '@visactor/vrender-core':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-core
       '@visactor/vutils':
         specifier: ~1.0.29
@@ -396,13 +396,13 @@ importers:
   ../../packages/vrender-components:
     dependencies:
       '@visactor/vrender-animate':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-animate
       '@visactor/vrender-core':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-core
       '@visactor/vrender-kits':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-kits
       '@visactor/vscale':
         specifier: ~1.0.29
@@ -521,7 +521,7 @@ importers:
         specifier: 2.4.1
         version: 2.4.1
       '@visactor/vrender-core':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../vrender-core
       '@visactor/vutils':
         specifier: ~1.0.29
@@ -529,6 +529,9 @@ importers:
       gifuct-js:
         specifier: 2.1.2
         version: 2.1.2
+      ipaddr.js:
+        specifier: 2.5.0
+        version: 2.5.0
       lottie-web:
         specifier: ^5.12.2
         version: 5.13.0
@@ -551,6 +554,9 @@ importers:
       '@types/jest':
         specifier: ^26.0.0
         version: 26.0.24
+      '@types/node':
+        specifier: '*'
+        version: 25.6.0
       '@types/node-fetch':
         specifier: 2.6.4
         version: 2.6.4
@@ -652,19 +658,19 @@ importers:
   ../../tools/bugserver-trigger:
     dependencies:
       '@visactor/vrender':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../../packages/vrender
       '@visactor/vrender-animate':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../../packages/vrender-animate
       '@visactor/vrender-components':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../../packages/vrender-components
       '@visactor/vrender-core':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../../packages/vrender-core
       '@visactor/vrender-kits':
-        specifier: workspace:1.1.18
+        specifier: workspace:1.1.19
         version: link:../../packages/vrender-kits
     devDependencies:
       '@internal/bundler':
@@ -4035,6 +4041,10 @@ packages:
   invert-kv@1.0.0:
     resolution: {integrity: sha512-xgs2NH9AE66ucSq4cNG1nhSFghr5l6tdL15Pk+jl46bmmBapgoaY/AacXyaDznAqmGL99TiLSQgO/XazFSKYeQ==}
     engines: {node: '>=0.10.0'}
+
+  ipaddr.js@2.5.0:
+    resolution: {integrity: sha512-aq+t5NAc+cS6rZQQVWC2x98CPqGtKKTMDd4Gaodv0wShnItdKg/51djkGJ1hqH+Oy0ivDftCbSLCQob8zso01w==}
+    engines: {node: '>= 10'}
 
   is-absolute@1.0.0:
     resolution: {integrity: sha512-dOWoqflvcydARa360Gvv18DZ/gRuHKi2NU/wU5X1ZFzdYfH29nkiNZsF3mp4OJ3H4yo9Mx8A/uAGNzpzPN3yBA==}
@@ -10443,6 +10453,8 @@ snapshots:
   inversify@6.0.1: {}
 
   invert-kv@1.0.0: {}
+
+  ipaddr.js@2.5.0: {}
 
   is-absolute@1.0.0:
     dependencies:

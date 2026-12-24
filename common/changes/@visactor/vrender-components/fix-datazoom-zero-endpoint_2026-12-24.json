@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@visactor/vrender-components",
+      "comment": "修复 DataZoom 零端点的初始化与属性更新，部分属性更新保留未修改端点的当前交互状态。",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@visactor/vrender-components"
+}

@@ -1,6 +1,11 @@
 /** 视觉用例清单，新增用例须显式登记。 */
 export const cases = [
   {
+    "id": "datazoom-zero-endpoint",
+    "purpose": "DataZoom 跨越零端点更新后真实手柄和选区同步，属性更新不触发交互事件",
+    "file": "./datazoom-zero-endpoint.mjs"
+  },
+  {
     "id": "primitives-text",
     "purpose": "图元和文本产生实际绘制与有效边界",
     "file": "./primitives-text.mjs"

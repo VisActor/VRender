@@ -30,8 +30,8 @@ export class DataZoom extends AbstractComponent<Required<DataZoomAttributes>> {
     super(options?.skipDefault ? attributes : merge({}, DataZoom.defaultAttributes, attributes));
     const { start, end, orient } = this.attribute as DataZoomAttributes;
     this._isHorizontal = orient === 'top' || orient === 'bottom';
-    start && (this._state.start = start);
-    end && (this._state.end = end);
+    isValid(start) && (this._state.start = start);
+    isValid(end) && (this._state.end = end);
     this._renderer = new DataZoomRenderer(this._getRendererAttrs());
     this._interaction = new DataZoomInteraction(this._getInteractionAttrs());
   }
@@ -176,9 +176,9 @@ export class DataZoom extends AbstractComponent<Required<DataZoomAttributes>> {
   }
 
   setAttributes(params: Partial<Required<DataZoomAttributes>>, forceUpdateTag?: boolean): void {
-    const { start, end } = this.attribute as DataZoomAttributes;
-    start && (this._state.start = params.start ?? start);
-    end && (this._state.end = params.end ?? end);
+    // 未更新的端点沿用当前交互状态；0 是有效端点，不能按旧属性的真值判断。
+    this._state.start = params.start ?? this._state.start;
+    this._state.end = params.end ?? this._state.end;
 
     this._renderer.setAttributes(this._getRendererAttrs());
     this._interaction.setAttributes(this._getInteractionAttrs());

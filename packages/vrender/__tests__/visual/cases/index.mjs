@@ -2,7 +2,7 @@
 export const cases = [
   {
     "id": "datazoom-zero-endpoint",
-    "purpose": "DataZoom 跨越零端点更新后真实手柄和选区同步，属性更新不触发交互事件",
+    "purpose": "DataZoom 零端点、单属性同步及跨端点交换后真实手柄和选区同步，属性更新不触发交互事件",
     "file": "./datazoom-zero-endpoint.mjs"
   },
   {

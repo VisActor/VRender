@@ -36,13 +36,13 @@ export interface DataZoomAttributes extends IGroupGraphicAttribute {
   orient?: OrientType;
 
   /**
-   * 起点配置（比例）：范围[0, 1]
+   * 起点配置（比例）：范围[0, 1]。属性更新保留未传入端点的当前状态；跨过终点时交换两端。
    * @default 0
    */
   start?: number;
 
   /**
-   * 终点配置（比例）：范围[0, 1]
+   * 终点配置（比例）：范围[0, 1]。属性更新保留未传入端点的当前状态；跨过起点时交换两端。
    * @default 1
    */
   end?: number;

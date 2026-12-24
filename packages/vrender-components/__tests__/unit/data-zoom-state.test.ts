@@ -68,5 +68,83 @@ describe('DataZoom 属性与手柄状态同步', () => {
       zoom.setAttributes({ start: 0 });
       expectRange(0, 0.8);
     });
+    it('单属性更新同步端点，且保留另一端的当前状态和单次渲染', () => {
+      zoom.setStartAndEnd(0.2, 0.7);
+      const changed = jest.fn();
+      zoom.addEventListener('dataZoomChange', changed);
+      const render = jest.spyOn(zoom, 'render');
+      zoom.setAttribute('start', 0);
+      expectRange(0, 0.7);
+      expect(render).toHaveBeenCalledTimes(1);
+      render.mockClear();
+      zoom.setAttribute('end', 0.5);
+      expectRange(0, 0.5);
+      expect(render).toHaveBeenCalledTimes(1);
+      zoom.setAttribute('backgroundStyle', { fill: '#eee' });
+      expectRange(0, 0.5);
+      expect(changed).not.toHaveBeenCalled();
+      render.mockRestore();
+    });
+    it.each(['single', 'batch'] as const)('%s 单端点跨越后交换端点，后续更新沿用交换结果', mode => {
+      zoom.setAttributes({ start: 0.2, end: 0.9 });
+      zoom.setStartAndEnd(0.7, 0.9);
+      const changed = jest.fn();
+      zoom.addEventListener('dataZoomChange', changed);
+      const update = (key: 'start' | 'end', value: number) => {
+        if (mode === 'single') {
+          zoom.setAttribute(key, value);
+        } else {
+          zoom.setAttributes({ [key]: value });
+        }
+      };
+      update('end', 0.4);
+      expectRange(0.4, 0.7);
+      zoom.setAttributes({ backgroundStyle: { fill: '#eee' } });
+      expectRange(0.4, 0.7);
+      update('start', 0.8);
+      expectRange(0.7, 0.8);
+      update('end', 0.7);
+      expectRange(0.7, 0.7);
+      update('end', 0);
+      expectRange(0, 0.7);
+      expect(changed).not.toHaveBeenCalled();
+    });
+    it('同时更新两个端点时交换倒置区间', () => {
+      zoom.setAttributes({ start: 0.7, end: 0.4 });
+      expectRange(0.4, 0.7);
+      zoom.setAttributes({ end: 0.8 });
+      expectRange(0.4, 0.8);
+    });
+    it('构造时交换倒置区间，后续样式更新保留结果', () => {
+      stage.defaultLayer.removeChild(zoom as any);
+      zoom.release();
+      zoom = new DataZoom({
+        orient,
+        start: 0.7,
+        end: 0.4,
+        position: { x: 40, y: 40 },
+        size: orient === 'bottom' ? { width: 400, height: 30 } : { width: 30, height: 400 }
+      });
+      stage.defaultLayer.add(zoom as any);
+      expectRange(0.4, 0.7);
+      zoom.setAttributes({ backgroundStyle: { fill: '#eee' } });
+      expectRange(0.4, 0.7);
+    });
+    it('单属性更新保留更新回调的 key 和 context，并同步回调返回的端点', () => {
+      zoom.setStartAndEnd(0.2, 0.7);
+      const context = {};
+      const beforeUpdate = jest.fn(() => ({ start: 0.8 } as any));
+      zoom.onBeforeAttributeUpdate = beforeUpdate;
+      zoom.setAttribute('start', 0.3, true, context);
+      expect(beforeUpdate).toHaveBeenCalledTimes(1);
+      expect(beforeUpdate).toHaveBeenCalledWith({ start: 0.3 }, zoom.attribute, 'start', context);
+      expectRange(0.7, 0.8);
+    });
+    it('批量更新同步更新回调返回的端点', () => {
+      zoom.setStartAndEnd(0.2, 0.7);
+      zoom.onBeforeAttributeUpdate = () => ({ end: 0.1 } as any);
+      zoom.setAttributes({ end: 0.6 });
+      expectRange(0.1, 0.2);
+    });
   });
 });

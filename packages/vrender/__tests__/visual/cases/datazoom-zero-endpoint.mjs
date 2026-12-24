@@ -1,8 +1,8 @@
 import { assertionError } from '../assertions.mjs';
 
 /**
- * 验证目的：DataZoom 属性更新跨越零端点后，真实手柄和选区与输入范围一致。
- * 关键条件：横向和纵向各一个组件，从零窗口切到局部窗口、全窗口再回到局部窗口。
+ * 验证目的：DataZoom 零端点、单属性同步及跨端点交换后，真实手柄和选区与目标范围一致。
+ * 关键条件：横向和纵向各一个组件，覆盖批量和单属性更新、两端交换及交换后的继续更新。
  * 最终检查：实际图元位置为 30%–70%，属性更新不派发交互事件。
  * 覆盖边界：不执行拖动；交互后部分属性更新由单测覆盖。
  */
@@ -47,6 +47,20 @@ export async function exercise(page) {
     }, attributes);
     await assertRange(page, start, end);
   }
+  for (const [key, value, start, end] of [
+    ['start', 0, 0, 0.7],
+    ['start', 0.8, 0.7, 0.8],
+    ['end', 0.4, 0.4, 0.7],
+    ['start', 0.3, 0.3, 0.7]
+  ]) {
+    await page.evaluate(({ key, value }) => {
+      for (const zoom of [window.__visualObjects.horizontal, window.__visualObjects.vertical]) {
+        zoom.setAttribute(key, value);
+      }
+      window.__visualStage.render();
+    }, { key, value });
+    await assertRange(page, start, end);
+  }
 }
 
 /** 根据实际背景、手柄和选区图元校验比例，不只检查组件 attribute。 */
@@ -66,6 +80,7 @@ async function assertRange(page, start, end) {
         return [
           (first[position] - background[position]) / background[size],
           (last[position] - background[position]) / background[size],
+          (selected[position] - background[position]) / background[size],
           selected[size] / background[size]
         ];
       })
@@ -74,7 +89,7 @@ async function assertRange(page, start, end) {
   if (
     actual.events ||
     actual.ranges.some(range =>
-      range.some((value, i) => !Number.isFinite(value) || Math.abs(value - [start, end, end - start][i]) > 1e-8)
+      range.some((value, i) => !Number.isFinite(value) || Math.abs(value - [start, end, start, end - start][i]) > 1e-8)
     )
   ) {
     throw assertionError('零端点更新后的真实手柄、选区或事件不正确：' + JSON.stringify(actual));

@@ -315,6 +315,10 @@ export class Node extends EventEmitter<any, any> implements INode {
         newNode._next._prev = newNode;
       }
     }
+    // Moving an existing child can make idx the end of the shortened list.
+    if (!newNode._next) {
+      this._lastChild = newNode;
+    }
     if (!this._idMap) {
       this._idMap = new Map();
     }

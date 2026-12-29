@@ -28,6 +28,9 @@ export async function exercise(page) {
   await page.mouse.down();
   await page.mouse.move(160, 120, { steps: 4 });
   await page.mouse.up();
+  await page.evaluate(() => {
+    window.__visualStage.render();
+  });
 }
 
 /** 单击不产生绘制事件，拖动产生一个有效选框。 */

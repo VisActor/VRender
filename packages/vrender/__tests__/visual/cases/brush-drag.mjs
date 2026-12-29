@@ -2,6 +2,9 @@ import { assertionError } from '../assertions.mjs';
 
 /** 记录选框绘制的起止事件和最终尺寸。 */
 export function createSpec(v, stage) {
+  [60, 115, 90, 135, 75].forEach((height, index) => {
+    stage.defaultLayer.add(v.createRect({ x: 20 + index * 45, y: 170 - height, width: 30, height, fill: '#4479b8' }));
+  });
   const brush = new v.Brush({
     brushType: 'rect',
     delayTime: 0,

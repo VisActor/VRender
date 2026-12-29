@@ -315,6 +315,10 @@ export class Brush extends AbstractComponent<Required<BrushAttributes>> {
           this._dispatchBrushEvent(IOperateType.brushClear, e);
         }
       }
+      // 首次更新前本次绘制还没有创建选框，不能操作上一次的选框。
+      else if (this._firstUpdate) {
+        return;
+      }
       // 2. 无效绘制: 绘制了mask但没有超过阈值, 仅清空当前操作的mask
       else if (Math.abs(x2 - x1) < sizeThreshold && Math.abs(y1 - y2) < sizeThreshold) {
         delete this._brushMaskAABBBoundsDict[this._operatingMask.name];

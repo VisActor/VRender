@@ -1,6 +1,11 @@
 /** 视觉用例清单，新增用例须显式登记。 */
 export const cases = [
   {
+    "id": "brush-drag",
+    "purpose": "单击后再次拖动能正常创建矩形选框并结束绘制",
+    "file": "./brush-drag.mjs"
+  },
+  {
     "id": "primitives-text",
     "purpose": "图元和文本产生实际绘制与有效边界",
     "file": "./primitives-text.mjs"

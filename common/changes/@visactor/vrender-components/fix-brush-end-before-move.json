@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@visactor/vrender-components",
+      "comment": "fix(brush): Ignore releases before the first drawing update without reusing a previous mask.",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@visactor/vrender-components"
+}

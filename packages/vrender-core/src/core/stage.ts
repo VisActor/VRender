@@ -187,8 +187,8 @@ export class Stage extends Group implements IStage {
   autoRender: boolean;
   autoRefresh: boolean;
   _enableLayout: boolean;
-  htmlAttribute: boolean | string | any;
-  reactAttribute: boolean | string | any;
+  htmlAttribute: boolean | string | any = false;
+  reactAttribute: boolean | string | any = false;
   increaseAutoRender: boolean;
   view3dTranform: boolean;
   readonly window: IWindow;
@@ -272,7 +272,7 @@ export class Stage extends Group implements IStage {
       deps.pickerServiceFactory ??
       (deps.pickerService
         ? () => deps.pickerService as IPickerService
-        : application.pickerServiceFactory ?? (() => new DefaultGlobalPickerService()));
+        : (application.pickerServiceFactory ?? (() => new DefaultGlobalPickerService())));
     this.window = deps.window ?? this.windowFactory();
     this.renderService =
       deps.renderService ??
@@ -351,10 +351,11 @@ export class Stage extends Group implements IStage {
       this.enableDirtyBounds();
     }
 
-    if (params.enableHtmlAttribute) {
+    const hasOwn = Object.prototype.hasOwnProperty;
+    if (hasOwn.call(params, 'enableHtmlAttribute') && params.enableHtmlAttribute) {
       this.enableHtmlAttribute(params.enableHtmlAttribute);
     }
-    if (params.ReactDOM) {
+    if (hasOwn.call(params, 'ReactDOM') && params.ReactDOM) {
       this.enableReactAttribute(params.ReactDOM);
     }
 

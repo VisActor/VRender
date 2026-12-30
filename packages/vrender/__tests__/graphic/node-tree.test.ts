@@ -23,6 +23,28 @@ describe('node-tree', () => {
       expect(v).toEqual(children[i]);
     });
   });
+  it('keeps a child moved to the last index when another child is appended', () => {
+    const group = createGroup({});
+    const first = createRect({});
+    const second = createRect({});
+    const third = createRect({});
+    group.appendChild(first);
+    group.appendChild(second);
+
+    group.insertInto(first, 1);
+    expect(group.lastChild).toBe(first);
+    group.appendChild(third);
+    expect(group.children).toEqual([second, first, third]);
+  });
+
+  it('keeps the only child when reinserting it at zero', () => {
+    const group = createGroup({});
+    const child = createRect({});
+    group.appendChild(child);
+    group.insertInto(child, 0);
+    expect(group.lastChild).toBe(child);
+  });
+
   it('insertIntoKeepIdx', () => {
     const group = createGroup({});
     const g1 = createRect({});

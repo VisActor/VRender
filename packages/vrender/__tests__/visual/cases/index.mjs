@@ -11,6 +11,11 @@ export const cases = [
     "file": "./transform-clip.mjs"
   },
   {
+    "id": "reorder-and-append",
+    "purpose": "重排后追加图元保留原图元的拾取顺序",
+    "file": "./reorder-and-append.mjs"
+  },
+  {
     "id": "scroll-dirty-bounds",
     "purpose": "滚动组嵌套图元在真实悬停后正确局部重绘",
     "file": "./scroll-dirty-bounds.mjs"

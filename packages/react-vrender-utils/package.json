@@ -29,7 +29,7 @@
   "dependencies": {
     "@visactor/vrender": "workspace:1.1.19",
     "@visactor/react-vrender": "workspace:1.1.19",
-    "@visactor/vutils": "~1.0.29",
+    "@visactor/vutils": "~1.0.30",
     "react-reconciler": "^0.29.0",
     "tslib": "^2.3.1"
   },

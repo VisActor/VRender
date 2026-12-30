@@ -58,7 +58,7 @@
     "test-watch": "cross-env DEBUG_MODE=1 jest --watch -c jest.config.js"
   },
   "dependencies": {
-    "@visactor/vutils": "~1.0.29",
+    "@visactor/vutils": "~1.0.30",
     "@visactor/vrender-core": "workspace:1.1.19",
     "@resvg/resvg-js": "2.4.1",
     "ipaddr.js": "2.5.0",

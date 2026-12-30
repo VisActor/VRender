@@ -25,8 +25,8 @@ importers:
         specifier: workspace:1.1.19
         version: link:../packages/vrender
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       axios:
         specifier: ^1.4.0
         version: 1.15.0
@@ -98,8 +98,8 @@ importers:
         specifier: workspace:1.1.19
         version: link:../vrender
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       react-reconciler:
         specifier: ^0.29.0
         version: 0.29.2(react@18.3.1)
@@ -174,8 +174,8 @@ importers:
         specifier: workspace:1.1.19
         version: link:../vrender
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       react-reconciler:
         specifier: ^0.29.0
         version: 0.29.2(react@18.3.1)
@@ -278,8 +278,8 @@ importers:
         specifier: ^18.0.0
         version: 18.3.7(@types/react@18.3.28)
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       '@vitejs/plugin-react':
         specifier: 3.1.0
         version: 3.1.0(vite@3.2.6(@types/node@25.6.0)(less@4.1.3)(terser@5.17.1))
@@ -326,8 +326,8 @@ importers:
         specifier: workspace:1.1.19
         version: link:../vrender-core
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
     devDependencies:
       '@internal/bundler':
         specifier: workspace:*
@@ -405,11 +405,11 @@ importers:
         specifier: workspace:1.1.19
         version: link:../vrender-kits
       '@visactor/vscale':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
     devDependencies:
       '@internal/bundler':
         specifier: workspace:*
@@ -454,8 +454,8 @@ importers:
   ../../packages/vrender-core:
     dependencies:
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       color-convert:
         specifier: 2.0.1
         version: 2.0.1
@@ -524,8 +524,8 @@ importers:
         specifier: workspace:1.1.19
         version: link:../vrender-core
       '@visactor/vutils':
-        specifier: ~1.0.29
-        version: 1.0.29
+        specifier: ~1.0.30
+        version: 1.0.30
       gifuct-js:
         specifier: 2.1.2
         version: 2.1.2
@@ -2254,8 +2254,8 @@ packages:
   '@visactor/vscale@0.15.14':
     resolution: {integrity: sha512-ttGdvS49APcO23WFfsbq9zyQ1y767LjqchPPL78KOrd4UjhYQXRCdeqz7K4A57e333R37oLnPfSuIVFz9qJGYw==}
 
-  '@visactor/vscale@1.0.29':
-    resolution: {integrity: sha512-QxwU88qcnN8Miy7BZ5frE/ejhxyTZSiuAOLwVjsByKtxmCYpvpr5EmfK0zlCc74fIB5zoFbaYnzQH9YQbXuJtA==}
+  '@visactor/vscale@1.0.30':
+    resolution: {integrity: sha512-mkxS2YSd3ZaXz7/onWzvQX/5gw4R7R6g4Xx68tyuVrOq0LWZwHsAUfu0Pt1pu8zl5of7MyWOYH18IRcfmXNYTA==}
 
   '@visactor/vutils@0.13.3':
     resolution: {integrity: sha512-lCFiuUHwqz/0RCvIYa79ycduCLAILWaXddPOjxEd3VRX9CCoWMUmRtM3gF5JxtK2pK6Mu7hW7LaMSuWFw+0Kkw==}
@@ -2263,8 +2263,8 @@ packages:
   '@visactor/vutils@0.15.14':
     resolution: {integrity: sha512-mZuJhXdDZqq5arqc/LfEmWOY6l7ErK1MurO8bR3vESxeCaQ18pN36iit15K2IMQVJuKZPnZ2ksw8+a1irXi/8A==}
 
-  '@visactor/vutils@1.0.29':
-    resolution: {integrity: sha512-XlumEF96CCopckjWA8qoZFDU0T53SRmsmyMVpC+jKB29yJQzwXLlQIMNPxikVbMO88RpqGbntvab4c/D35QufQ==}
+  '@visactor/vutils@1.0.30':
+    resolution: {integrity: sha512-rx2JUasOSzvXoFNPwk+EPQ6uC+neF7UppQ58Dp0F7XwvTAMR7f0gGLLn5uu6finCLshJ0CAU/SnLIv3liHTGoA==}
 
   '@vitejs/plugin-react@3.1.0':
     resolution: {integrity: sha512-AfgcRL8ZBhAlc3BFdigClmTUMISmmzHn7sB2h9U1odvc5U/MjWXsAaz18b/WoppUTDBzxOJwo2VdClfUcItu9g==}
@@ -7588,7 +7588,7 @@ snapshots:
       '@types/istanbul-lib-coverage': 2.0.6
       collect-v8-coverage: 1.0.3
 
-  '@jest/test-sequencer@26.6.3':
+  '@jest/test-sequencer@26.6.3(canvas@2.11.2)(ts-node@10.9.0(@types/node@25.6.0)(typescript@4.9.5))':
     dependencies:
       '@jest/test-result': 26.6.2
       graceful-fs: 4.2.11
@@ -7596,7 +7596,11 @@ snapshots:
       jest-runner: 26.6.3(canvas@2.11.2)(ts-node@10.9.0(@types/node@25.6.0)(typescript@4.9.5))
       jest-runtime: 26.6.3(canvas@2.11.2)(ts-node@10.9.0(@types/node@25.6.0)(typescript@4.9.5))
     transitivePeerDependencies:
+      - bufferutil
+      - canvas
       - supports-color
+      - ts-node
+      - utf-8-validate
 
   '@jest/transform@26.6.2':
     dependencies:
@@ -8343,9 +8347,9 @@ snapshots:
     dependencies:
       '@visactor/vutils': 0.15.14
 
-  '@visactor/vscale@1.0.29':
+  '@visactor/vscale@1.0.30':
     dependencies:
-      '@visactor/vutils': 1.0.29
+      '@visactor/vutils': 1.0.30
 
   '@visactor/vutils@0.13.3':
     dependencies:
@@ -8359,7 +8363,7 @@ snapshots:
       '@turf/invariant': 6.5.0
       eventemitter3: 4.0.7
 
-  '@visactor/vutils@1.0.29':
+  '@visactor/vutils@1.0.30':
     dependencies:
       '@turf/helpers': 6.5.0
       '@turf/invariant': 6.5.0
@@ -10769,7 +10773,7 @@ snapshots:
   jest-config@26.6.3(canvas@2.11.2)(ts-node@10.9.0(@types/node@25.6.0)(typescript@4.9.5)):
     dependencies:
       '@babel/core': 7.20.12
-      '@jest/test-sequencer': 26.6.3
+      '@jest/test-sequencer': 26.6.3(canvas@2.11.2)(ts-node@10.9.0(@types/node@25.6.0)(typescript@4.9.5))
       '@jest/types': 26.6.2
       babel-jest: 26.6.3(@babel/core@7.20.12)
       chalk: 4.1.2

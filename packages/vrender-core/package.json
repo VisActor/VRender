@@ -132,7 +132,7 @@
   },
   "dependencies": {
     "color-convert": "2.0.1",
-    "@visactor/vutils": "~1.0.29"
+    "@visactor/vutils": "~1.0.30"
   },
   "devDependencies": {
     "@internal/bundler": "workspace:*",

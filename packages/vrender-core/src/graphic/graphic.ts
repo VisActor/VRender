@@ -16,7 +16,8 @@ import {
   isString,
   isValidUrl,
   isBase64,
-  isObject
+  isObject,
+  isPlainObject
 } from '@visactor/vutils';
 import type {
   GraphicType,
@@ -178,8 +179,37 @@ type ResolvedGraphicStateTransition<T> = {
   resolvedStateAttrs: Partial<T>;
 };
 
+const hasOwnMergeProp = Object.prototype.hasOwnProperty;
+
 function isPlainObjectValue(value: unknown): value is Record<string, any> {
-  return typeof value === 'object' && value != null && !Array.isArray(value);
+  return isPlainObject(value);
+}
+
+function shallowCopyPlainObject(source: Record<string, any>): Record<string, any> {
+  const clone: Record<string, any> = {};
+  Object.keys(source).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
+    clone[key] = source[key];
+  });
+  return clone;
+}
+
+function cloneAttributeRecord<T extends Record<string, any>>(source: T): T {
+  if (typeof source !== 'object' || source == null || Array.isArray(source)) {
+    return source;
+  }
+
+  const clone: Record<string, any> = {};
+  Object.keys(source).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
+    const nextValue = source[key];
+    clone[key] = isPlainObjectValue(nextValue) ? cloneAttributeValue(nextValue) : nextValue;
+  });
+  return clone as T;
 }
 
 function cloneAttributeValue<T>(value: T): T {
@@ -190,6 +220,9 @@ function cloneAttributeValue<T>(value: T): T {
   const source = value as Record<string, any>;
   const clone: Record<string, any> = {};
   Object.keys(source).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
     const nextValue = source[key];
     clone[key] = isPlainObjectValue(nextValue) ? cloneAttributeValue(nextValue) : nextValue;
   });
@@ -197,15 +230,18 @@ function cloneAttributeValue<T>(value: T): T {
 }
 
 function cloneAttributeSurface<T>(value: T): T {
-  if (!isPlainObjectValue(value)) {
+  if (typeof value !== 'object' || value == null || Array.isArray(value)) {
     return value;
   }
 
   const source = value as Record<string, any>;
   const clone: Record<string, any> = {};
   Object.keys(source).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
     const nextValue = source[key];
-    clone[key] = isPlainObjectValue(nextValue) ? { ...nextValue } : nextValue;
+    clone[key] = isPlainObjectValue(nextValue) ? shallowCopyPlainObject(nextValue) : nextValue;
   });
   return clone as T;
 }
@@ -226,8 +262,11 @@ function deepMergeAttributeValue(base: Record<string, any>, value: Record<string
   const result: Record<string, any> = cloneAttributeValue(base) ?? {};
 
   Object.keys(value).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
     const nextValue = value[key];
-    const previousValue = result[key];
+    const previousValue = hasOwnMergeProp.call(result, key) ? result[key] : undefined;
 
     if (isPlainObjectValue(previousValue) && isPlainObjectValue(nextValue)) {
       result[key] = deepMergeAttributeValue(previousValue, nextValue);
@@ -380,29 +419,29 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
   declare y1WithoutTransform?: number;
 
   // aabbBounds，所有图形都需要有，所以初始化即赋值
-  protected declare _AABBBounds: IAABBBounds;
+  declare protected _AABBBounds: IAABBBounds;
   get AABBBounds(): IAABBBounds {
     return this.tryUpdateAABBBounds();
   }
   // 具有旋转的包围盒，部分图元需要，动态初始化
-  protected declare _OBBBounds?: IOBBBounds;
+  declare protected _OBBBounds?: IOBBBounds;
   get OBBBounds(): IOBBBounds {
     return this.tryUpdateOBBBounds();
   }
-  protected declare _globalAABBBounds: IAABBBounds;
+  declare protected _globalAABBBounds: IAABBBounds;
   // 全局包围盒，部分图元需要，动态初始化，建议使用AABBBounds
   get globalAABBBounds(): IAABBBounds {
     return this.tryUpdateGlobalAABBBounds();
   }
-  protected declare _transMatrix: Matrix;
+  declare protected _transMatrix: Matrix;
   get transMatrix(): Matrix {
     return this.tryUpdateLocalTransMatrix(true);
   }
-  protected declare _globalTransMatrix: Matrix;
+  declare protected _globalTransMatrix: Matrix;
   get globalTransMatrix(): Matrix {
     return this.tryUpdateGlobalTransMatrix(true);
   }
-  protected declare _updateTag: number;
+  declare protected _updateTag: number;
 
   // 上次更新的stamp
   declare stamp?: number;
@@ -564,7 +603,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     const nextScope =
       inheritedSharedStateScope === undefined
         ? this.resolveBoundSharedStateScope()
-        : inheritedSharedStateScope ?? undefined;
+        : (inheritedSharedStateScope ?? undefined);
     return this.syncSharedStateScopeBinding(nextScope, markDirty);
   }
 
@@ -750,7 +789,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
   }
 
   protected buildStaticAttributeSnapshot(): Partial<T> {
-    const snapshot = cloneAttributeValue((this.baseAttributes ?? {}) as Partial<T>) as Partial<T>;
+    const snapshot = cloneAttributeRecord((this.baseAttributes ?? {}) as Record<string, any>) as Partial<T>;
     const resolvedPatch = this.resolvedStatePatch;
 
     if (!resolvedPatch) {
@@ -870,7 +909,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     let nextCategory =
       key === 'stroke' || key === 'shadowBlur'
         ? classifyAttributeDelta(key, prev, next)
-        : ATTRIBUTE_CATEGORY[key] ?? UpdateCategory.PAINT;
+        : (ATTRIBUTE_CATEGORY[key] ?? UpdateCategory.PAINT);
     if (nextCategory & UpdateCategory.PICK) {
       // Phase 2 keeps PICK invalidation on the existing bounds path instead of adding a dedicated pick tag.
       nextCategory |= UpdateCategory.BOUNDS;
@@ -1727,7 +1766,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
 
     const sameDiffAttrs = this.transientFromAttrsBeforePreventAnimateDiffAttrs === diffAttrs;
     let fromAttrs: Record<string, any> | null = sameDiffAttrs
-      ? this.transientFromAttrsBeforePreventAnimate ?? null
+      ? (this.transientFromAttrsBeforePreventAnimate ?? null)
       : null;
     if (!sameDiffAttrs) {
       this.transientFromAttrsBeforePreventAnimate = null;
@@ -2550,7 +2589,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     }
     const resolvedStateAttrs =
       hasAnimation || this.hasCustomEvent('beforeStateUpdate')
-        ? (cloneAttributeValue((this.baseAttributes ?? {}) as Partial<T>) as Partial<T>)
+        ? (cloneAttributeRecord((this.baseAttributes ?? {}) as Record<string, any>) as Partial<T>)
         : ((this.baseAttributes ?? {}) as Partial<T>);
 
     if (

@@ -1,3 +1,14 @@
+# v1.1.20
+
+2026-12-30
+
+**🐛 Bug Fixes**
+
+- **@visactor/vrender-core**: Require own properties for `enableHtmlAttribute` and `ReactDOM` stage options, and guard graphic and state-engine merge helpers against unsafe prototype keys. (#2189)
+- **@visactor/vrender**: Upgrade `@visactor/vutils` and `@visactor/vscale` dependencies to `~1.0.30`. (#2190)
+
+**Full Changelog**: https://github.com/VisActor/VRender/compare/v1.1.19...v1.1.20
+
 # v1.1.19
 
 2026-12-18

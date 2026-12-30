@@ -1,6 +1,11 @@
 # Change Log - @visactor/react-vrender-utils
 
-This log was last generated on Sat, 19 Dec 2026 04:06:01 GMT and should not be manually modified.
+This log was last generated on Wed, 30 Dec 2026 11:02:10 GMT and should not be manually modified.
+
+## 1.1.20
+Wed, 30 Dec 2026 11:02:10 GMT
+
+_Version update only_
 
 ## 1.1.19
 Sat, 19 Dec 2026 04:06:01 GMT

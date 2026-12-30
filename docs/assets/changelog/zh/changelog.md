@@ -1,3 +1,14 @@
+# v1.1.20
+
+2026-12-30
+
+**🐛 问题修复**
+
+- **@visactor/vrender-core**: 要求 Stage 配置中的 `enableHtmlAttribute` 和 `ReactDOM` 为自身属性，并加固图元与状态引擎深合并逻辑以防范原型链污染。（#2189）
+- **@visactor/vrender**: 升级 `@visactor/vutils` 与 `@visactor/vscale` 依赖至 `~1.0.30`。（#2190）
+
+**完整更新日志**: https://github.com/VisActor/VRender/compare/v1.1.19...v1.1.20
+
 # v1.1.19
 
 2026-12-18

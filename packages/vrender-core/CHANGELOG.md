@@ -1,6 +1,13 @@
 # Change Log - @visactor/vrender-core
 
-This log was last generated on Sat, 19 Dec 2026 04:06:01 GMT and should not be manually modified.
+This log was last generated on Wed, 30 Dec 2026 11:02:10 GMT and should not be manually modified.
+
+## 1.1.20
+Wed, 30 Dec 2026 11:02:10 GMT
+
+### Patches
+
+- fix(vrender-core): require own property for enableHtmlAttribute and ReactDOM, guard graphic and state-engine merge helpers against unsafe keys (#2189), and upgrade @visactor/vutils to ~1.0.30.
 
 ## 1.1.19
 Sat, 19 Dec 2026 04:06:01 GMT

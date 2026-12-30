@@ -1,5 +1,8 @@
 import type { CompiledStateDefinition, IStateEngineOptions, StateTransitionResult } from './state-definition';
 
+const UNSAFE_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+const hasOwnMergeProp = Object.prototype.hasOwnProperty;
+
 function isPlainObject(value: unknown): value is Record<string, any> {
   return value != null && typeof value === 'object' && !Array.isArray(value);
 }
@@ -11,6 +14,9 @@ function cloneValue<T>(value: T): T {
 
   const clone: Record<string, any> = {};
   Object.keys(value).forEach(key => {
+    if (UNSAFE_MERGE_KEYS.has(key)) {
+      return;
+    }
     clone[key] = cloneValue((value as Record<string, any>)[key]);
   });
   return clone as T;
@@ -20,8 +26,11 @@ function deepMerge(base: Record<string, any>, value: Record<string, any>): Recor
   const result: Record<string, any> = cloneValue(base) ?? {};
 
   Object.keys(value).forEach(key => {
+    if (UNSAFE_MERGE_KEYS.has(key)) {
+      return;
+    }
     const nextValue = value[key];
-    const previousValue = result[key];
+    const previousValue = hasOwnMergeProp.call(result, key) ? result[key] : undefined;
 
     if (isPlainObject(previousValue) && isPlainObject(nextValue)) {
       result[key] = deepMerge(previousValue, nextValue);

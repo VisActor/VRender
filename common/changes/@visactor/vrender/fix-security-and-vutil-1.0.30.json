@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@visactor/vrender",
+      "comment": "chore(vrender): upgrade @visactor/vutils and @visactor/vscale dependencies to ~1.0.30.",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@visactor/vrender"
+}

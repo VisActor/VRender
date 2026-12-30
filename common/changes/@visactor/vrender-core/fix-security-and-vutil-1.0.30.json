@@ -1,0 +1,10 @@
+{
+  "changes": [
+    {
+      "packageName": "@visactor/vrender-core",
+      "comment": "fix(vrender-core): require own property for enableHtmlAttribute and ReactDOM, guard graphic and state-engine merge helpers against unsafe keys (#2189), and upgrade @visactor/vutils to ~1.0.30.",
+      "type": "patch"
+    }
+  ],
+  "packageName": "@visactor/vrender-core"
+}

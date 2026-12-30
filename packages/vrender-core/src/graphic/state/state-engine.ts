@@ -1,11 +1,7 @@
+import { isPlainObject } from '@visactor/vutils';
 import type { CompiledStateDefinition, IStateEngineOptions, StateTransitionResult } from './state-definition';
 
-const UNSAFE_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const hasOwnMergeProp = Object.prototype.hasOwnProperty;
-
-function isPlainObject(value: unknown): value is Record<string, any> {
-  return value != null && typeof value === 'object' && !Array.isArray(value);
-}
 
 function cloneValue<T>(value: T): T {
   if (!isPlainObject(value)) {
@@ -14,7 +10,7 @@ function cloneValue<T>(value: T): T {
 
   const clone: Record<string, any> = {};
   Object.keys(value).forEach(key => {
-    if (UNSAFE_MERGE_KEYS.has(key)) {
+    if (key === '__proto__') {
       return;
     }
     clone[key] = cloneValue((value as Record<string, any>)[key]);
@@ -26,7 +22,7 @@ function deepMerge(base: Record<string, any>, value: Record<string, any>): Recor
   const result: Record<string, any> = cloneValue(base) ?? {};
 
   Object.keys(value).forEach(key => {
-    if (UNSAFE_MERGE_KEYS.has(key)) {
+    if (key === '__proto__') {
       return;
     }
     const nextValue = value[key];

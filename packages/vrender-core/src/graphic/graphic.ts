@@ -16,7 +16,8 @@ import {
   isString,
   isValidUrl,
   isBase64,
-  isObject
+  isObject,
+  isPlainObject
 } from '@visactor/vutils';
 import type {
   GraphicType,
@@ -178,11 +179,37 @@ type ResolvedGraphicStateTransition<T> = {
   resolvedStateAttrs: Partial<T>;
 };
 
-const UNSAFE_MERGE_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
 const hasOwnMergeProp = Object.prototype.hasOwnProperty;
 
 function isPlainObjectValue(value: unknown): value is Record<string, any> {
-  return typeof value === 'object' && value != null && !Array.isArray(value);
+  return isPlainObject(value);
+}
+
+function shallowCopyPlainObject(source: Record<string, any>): Record<string, any> {
+  const clone: Record<string, any> = {};
+  Object.keys(source).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
+    clone[key] = source[key];
+  });
+  return clone;
+}
+
+function cloneAttributeRecord<T extends Record<string, any>>(source: T): T {
+  if (typeof source !== 'object' || source == null || Array.isArray(source)) {
+    return source;
+  }
+
+  const clone: Record<string, any> = {};
+  Object.keys(source).forEach(key => {
+    if (key === '__proto__') {
+      return;
+    }
+    const nextValue = source[key];
+    clone[key] = isPlainObjectValue(nextValue) ? cloneAttributeValue(nextValue) : nextValue;
+  });
+  return clone as T;
 }
 
 function cloneAttributeValue<T>(value: T): T {
@@ -193,7 +220,7 @@ function cloneAttributeValue<T>(value: T): T {
   const source = value as Record<string, any>;
   const clone: Record<string, any> = {};
   Object.keys(source).forEach(key => {
-    if (UNSAFE_MERGE_KEYS.has(key)) {
+    if (key === '__proto__') {
       return;
     }
     const nextValue = source[key];
@@ -203,18 +230,18 @@ function cloneAttributeValue<T>(value: T): T {
 }
 
 function cloneAttributeSurface<T>(value: T): T {
-  if (!isPlainObjectValue(value)) {
+  if (typeof value !== 'object' || value == null || Array.isArray(value)) {
     return value;
   }
 
   const source = value as Record<string, any>;
   const clone: Record<string, any> = {};
   Object.keys(source).forEach(key => {
-    if (UNSAFE_MERGE_KEYS.has(key)) {
+    if (key === '__proto__') {
       return;
     }
     const nextValue = source[key];
-    clone[key] = isPlainObjectValue(nextValue) ? cloneAttributeValue(nextValue) : nextValue;
+    clone[key] = isPlainObjectValue(nextValue) ? shallowCopyPlainObject(nextValue) : nextValue;
   });
   return clone as T;
 }
@@ -235,7 +262,7 @@ function deepMergeAttributeValue(base: Record<string, any>, value: Record<string
   const result: Record<string, any> = cloneAttributeValue(base) ?? {};
 
   Object.keys(value).forEach(key => {
-    if (UNSAFE_MERGE_KEYS.has(key)) {
+    if (key === '__proto__') {
       return;
     }
     const nextValue = value[key];
@@ -762,7 +789,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
   }
 
   protected buildStaticAttributeSnapshot(): Partial<T> {
-    const snapshot = cloneAttributeValue((this.baseAttributes ?? {}) as Partial<T>) as Partial<T>;
+    const snapshot = cloneAttributeRecord((this.baseAttributes ?? {}) as Record<string, any>) as Partial<T>;
     const resolvedPatch = this.resolvedStatePatch;
 
     if (!resolvedPatch) {
@@ -2562,7 +2589,7 @@ export abstract class Graphic<T extends Partial<IGraphicAttribute> = Partial<IGr
     }
     const resolvedStateAttrs =
       hasAnimation || this.hasCustomEvent('beforeStateUpdate')
-        ? (cloneAttributeValue((this.baseAttributes ?? {}) as Partial<T>) as Partial<T>)
+        ? (cloneAttributeRecord((this.baseAttributes ?? {}) as Record<string, any>) as Partial<T>)
         : ((this.baseAttributes ?? {}) as Partial<T>);
 
     if (

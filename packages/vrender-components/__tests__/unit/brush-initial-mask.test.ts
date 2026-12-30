@@ -68,6 +68,18 @@ describe('Brush initial mask', () => {
     return { getMask: () => mask, events };
   }
 
+  test('ignores a release without an update and accepts the next drag', () => {
+    const { events } = setup();
+    pointer('pointerdown', 20, 30);
+    pointer('pointerup', 80, 100);
+    expect(events).toEqual([]);
+
+    pointer('pointerdown', 20, 30);
+    pointer('pointermove', 80, 100);
+    pointer('pointerup', 80, 100);
+    expect(events).toEqual(['drawStart', 'drawEnd']);
+  });
+
   test.each([
     [
       'rect',

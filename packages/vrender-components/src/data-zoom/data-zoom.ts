@@ -1,4 +1,4 @@
-import { type IGroup } from '@visactor/vrender-core';
+import { type IGroup, type ISetAttributeContext } from '@visactor/vrender-core';
 import { array, isFunction, isValid, merge } from '@visactor/vutils';
 import { AbstractComponent } from '../core/base';
 import { IDataZoomEvent, IDataZoomInteractiveEvent, type DataZoomAttributes } from './type';
@@ -30,8 +30,7 @@ export class DataZoom extends AbstractComponent<Required<DataZoomAttributes>> {
     super(options?.skipDefault ? attributes : merge({}, DataZoom.defaultAttributes, attributes));
     const { start, end, orient } = this.attribute as DataZoomAttributes;
     this._isHorizontal = orient === 'top' || orient === 'bottom';
-    start && (this._state.start = start);
-    end && (this._state.end = end);
+    this._updateStateRange(start, end);
     this._renderer = new DataZoomRenderer(this._getRendererAttrs());
     this._interaction = new DataZoomInteraction(this._getInteractionAttrs());
   }
@@ -175,14 +174,37 @@ export class DataZoom extends AbstractComponent<Required<DataZoomAttributes>> {
     }
   }
 
-  setAttributes(params: Partial<Required<DataZoomAttributes>>, forceUpdateTag?: boolean): void {
-    const { start, end } = this.attribute as DataZoomAttributes;
-    start && (this._state.start = params.start ?? start);
-    end && (this._state.end = params.end ?? end);
+  private _updateStateRange(start?: number, end?: number): void {
+    // 未更新的端点沿用当前交互状态；0 是有效端点，不能按旧属性的真值判断。
+    start = start ?? this._state.start;
+    end = end ?? this._state.end;
+    // 与手柄拖拽一致，跨越另一端时交换起终点。
+    if (start > end) {
+      this._state.start = end;
+      this._state.end = start;
+    } else {
+      this._state.start = start;
+      this._state.end = end;
+    }
+  }
+
+  setAttribute(key: string, value: any, forceUpdateTag?: boolean, context?: ISetAttributeContext): void {
+    if (key === 'start' || key === 'end') {
+      let params = { [key]: value };
+      params =
+        (this.onBeforeAttributeUpdate && this.onBeforeAttributeUpdate(params, this.attribute, key, context)) || params;
+      this._setAttributes(params, forceUpdateTag);
+    } else {
+      super.setAttribute(key, value, forceUpdateTag, context);
+    }
+  }
+
+  _setAttributes(params: Partial<Required<DataZoomAttributes>>, forceUpdateTag?: boolean): void {
+    this._updateStateRange(params.start, params.end);
 
     this._renderer.setAttributes(this._getRendererAttrs());
     this._interaction.setAttributes(this._getInteractionAttrs());
-    super.setAttributes(params, forceUpdateTag);
+    super._setAttributes(params, forceUpdateTag);
   }
 
   render(): void {

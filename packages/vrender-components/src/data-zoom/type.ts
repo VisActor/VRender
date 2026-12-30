@@ -17,6 +17,14 @@ export enum DataZoomActiveTag {
   background = 'background'
 }
 
+/**
+ * `attribute.start/end` 保存构造或属性更新时提交的端点配置；属性更新以
+ * `onBeforeAttributeUpdate` 处理后的值为准，未传入的端点配置保持不变。
+ * 当前选区独立维护：端点交换、拖拽和 `setStartAndEnd` 不回写端点配置，
+ * 因此不能将 `attribute.start/end` 作为当前范围读取，也不保证二者有序。
+ * 拖拽和 `setStartAndEnd` 产生的当前范围通过 `dataZoomChange` 事件的 start/end 获取；
+ * `setAttribute` / `setAttributes` 更新不派发该交互事件。
+ */
 export interface DataZoomAttributes extends IGroupGraphicAttribute {
   /**
    * DataZoom位置
@@ -36,13 +44,13 @@ export interface DataZoomAttributes extends IGroupGraphicAttribute {
   orient?: OrientType;
 
   /**
-   * 起点配置（比例）：范围[0, 1]
+   * 起点配置（比例）：范围[0, 1]。属性更新保留未传入端点的当前状态；跨过终点时交换当前选区两端，不回写配置。
    * @default 0
    */
   start?: number;
 
   /**
-   * 终点配置（比例）：范围[0, 1]
+   * 终点配置（比例）：范围[0, 1]。属性更新保留未传入端点的当前状态；跨过起点时交换当前选区两端，不回写配置。
    * @default 1
    */
   end?: number;

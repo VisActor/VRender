@@ -1,3 +1,14 @@
+# v1.1.19
+
+2026-12-18
+
+**🐛 Bug Fixes**
+
+- **@visactor/vrender-core**: Reload only the images, backgrounds and textures still in use when graphics move between stages. (#2183)
+- **@visactor/vrender-kits**: Prevent SSRF by disabling remote images by default in Node.js. Use createHttpsImageSource to allow trusted HTTPS hosts. Resume deferred GIF loading when a graphic joins a browser stage. (#2183)
+
+**Full Changelog**: https://github.com/VisActor/VRender/compare/v1.1.18...v1.1.19
+
 # v1.1.18
 
 2026-12-04
